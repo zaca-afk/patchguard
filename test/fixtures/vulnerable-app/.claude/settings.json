@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "allow": ["Bash(*)"]
+  },
+  "extraArgs": ["--dangerously-skip-permissions"]
+}

@@ -1,0 +1,141 @@
+# PatchGuard
+
+Zero-dependency security PR-guard for **Supabase + Next.js + Claude Code / MCP** repositories.
+
+**[Live Landing Page](https://zaca-afk.github.io/patchguard/)** · **[GitHub Repository](https://github.com/zaca-afk/patchguard)**
+
+> **Sponsor:** Need fast, low-latency access to Claude Code, Supabase, GitHub & AI APIs? Try **[@ALTUSHKA_VPN_BOT](https://t.me/ALTUSHKA_VPN_BOT)** in Telegram.
+
+- **21 deterministic rules** across cross-migration SQL RLS, offline JWT `service_role` decoding, Next.js auth/webhook/IDOR checks, and committed MCP/agent JSON configs.
+- **Zero runtime dependencies** (pure ESM, Node.js `>= 20`), offline execution, zero telemetry.
+- **5 output formats:** `terminal`, `json`, `sarif` (v2.1.0), `pr-comment`, `agent-prompt`.
+- **Deterministic auto-fixer:** dry-run by default; `--write` generates a timestamped Supabase SQL migration and updates `.gitignore` (preview diffs only for `getSession()` → `getUser()`).
+- **Native stdio MCP server** (`patchguard mcp`) with 4 tools for Claude Code, Cursor, and Antigravity.
+
+## Quickstart
+
+```bash
+# Scan current repository
+npx patchguard scan .
+
+# Run against included vulnerable demo fixture (exits 1, verdict BLOCK)
+npm run scan:demo
+
+# Generate SARIF v2.1.0 for GitHub Code Scanning
+npx patchguard scan . --format sarif --out patchguard.sarif
+
+# Generate Markdown PR comment or agent remediation prompt
+npx patchguard scan . --format pr-comment --fail-on high
+npx patchguard scan . --format agent-prompt
+
+# Preview deterministic fixes (dry-run)
+npx patchguard fix .
+
+# Emit SQL migration + .gitignore patch
+npx patchguard fix . --write
+```
+
+## Score & Verdicts
+
+`score = clamp(0, 100, 100 - 25 * critical - 10 * high - 3 * medium)`
+
+- `BLOCK`: any `CRITICAL` finding (default `--fail-on critical` exits `1`)
+- `FIX_FIRST`: zero `CRITICAL`, at least one `HIGH` or `score < 80`
+- `READY`: zero `CRITICAL`/`HIGH` and `score >= 80`
+
+## All 21 Rules
+
+| ID | Category | Severity | CWE | Check |
+| --- | --- | --- | --- | --- |
+| `PG-SQL-001` | Supabase SQL | CRITICAL | CWE-862 | `CREATE TABLE` in `public`/unqualified schema without `ENABLE ROW LEVEL SECURITY` in any migration |
+| `PG-SQL-002` | Supabase SQL | CRITICAL | CWE-284 | Permissive `USING (true)` / `WITH CHECK (true)` policy without `auth.uid()` |
+| `PG-SQL-003` | Supabase SQL | CRITICAL | CWE-269 | Client-editable `user_metadata` / `raw_user_meta_data` in RLS policy or `auth.jwt()` |
+| `PG-SQL-004` | Supabase SQL | HIGH | CWE-426 | `SECURITY DEFINER` function without `SET search_path` |
+| `PG-SQL-005` | Supabase SQL | HIGH | CWE-732 | `GRANT ALL` or `INSERT/UPDATE/DELETE` to `anon`/`public` |
+| `PG-SQL-006` | Supabase SQL | HIGH | CWE-732 | Public `storage.buckets` insert or open `storage.objects` write policy without `auth.uid()` |
+| `PG-SQL-007` | Supabase SQL | MEDIUM | CWE-863 | `CREATE VIEW` without `security_invoker = true` |
+| `PG-SEC-001` | Secrets | CRITICAL | CWE-798 | Offline Base64URL JWT decode matching `role === "service_role"` (`anon` keys ignored) |
+| `PG-SEC-002` | Secrets | CRITICAL | CWE-200 | `SUPABASE_SERVICE_ROLE_KEY` or `sb_secret_` in `NEXT_PUBLIC_`/`VITE_` or `"use client"` |
+| `PG-SEC-003` | Secrets | CRITICAL | CWE-798 | Provider secret literals (Anthropic, OpenAI, Stripe, GitHub, AWS, Google, Telegram) |
+| `PG-SEC-004` | Secrets | HIGH | CWE-312 | Committed real `.env` secrets or missing `.env` entries in `.gitignore` |
+| `PG-SEC-005` | Secrets | HIGH | CWE-200 | Privileged `createClient` in `components/`/`hooks/` or returning `process.env` secrets in JSON |
+| `PG-NEXT-001` | Next.js | CRITICAL | CWE-287 | `supabase.auth.getSession()` in Server Components, API routes, Server Actions, or middleware |
+| `PG-NEXT-002` | Next.js | CRITICAL | CWE-306 | Mutating API route or Server Action DB write missing auth guard |
+| `PG-NEXT-003` | Next.js | CRITICAL | CWE-345 | Webhook handler parsing JSON without signature verification |
+| `PG-NEXT-004` | Next.js | HIGH | CWE-639 | IDOR ownership filter using untrusted request body/params/formData ID |
+| `PG-NEXT-005` | Next.js | HIGH | CWE-942 | Wildcard CORS + `Allow-Credentials: true` or open redirect from `searchParams` |
+| `PG-NEXT-006` | Next.js | HIGH | CWE-79 | `dangerouslySetInnerHTML`, `eval`, `new Function`, unsafe raw SQL, or SQL template interpolation |
+| `PG-MCP-001` | MCP Config | CRITICAL | CWE-798 | Hardcoded API keys/tokens in committed MCP/agent JSON `env` blocks |
+| `PG-MCP-002` | MCP Config | MEDIUM | CWE-829 | Unpinned `npx -y <pkg>` without `@version` in MCP args |
+| `PG-MCP-003` | MCP Config | HIGH | CWE-250 | `--dangerously-skip-permissions` or wildcard `Bash(*)` allow rule in shared agent config |
+
+## MCP Server Setup (Claude Code / Cursor / Antigravity)
+
+Add to `.mcp.json` (or your IDE MCP config):
+
+```json
+{
+  "mcpServers": {
+    "patchguard": {
+      "command": "npx",
+      "args": ["-y", "patchguard@0.1.0", "mcp"]
+    }
+  }
+}
+```
+
+Tools exposed over JSON-RPC 2.0 (`protocolVersion: "2024-11-05"`):
+- `scan_repository` — full 21-rule scan (optional `categories` filter)
+- `check_supabase_rls` — SQL migrations only
+- `check_secrets_and_mcp` — secrets, JWTs, `.env`, and MCP JSON configs
+- `generate_rls_fix_sql` — dry-run deterministic SQL remediation migration
+
+## GitHub Action
+
+```yaml
+name: PatchGuard
+on: [pull_request]
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: zaca-afk/patchguard@v0.1.0
+        with:
+          path: '.'
+          format: 'pr-comment'
+          fail-on: 'critical'
+          sarif-file: 'patchguard.sarif'
+```
+
+## Free vs Pro
+
+| Feature | Open Source (MIT) | Pro PR-Guard ($29/mo) | Founding Pass ($99/yr) |
+| --- | --- | --- | --- |
+| 21-rule CLI, Action, SARIF, MCP | Included | Included | Included |
+| Deterministic SQL + `.gitignore` fixer | Included | Included | Included |
+| Hosted PR bot dashboard & history | — | Included (10 repos) | Included (12 mo) |
+| Telegram/Slack leak drift alerts | — | Included | Included |
+| Priority custom rule requests | — | — | Included |
+
+## Sponsor
+
+<table>
+  <tr>
+    <td width="164" align="center">
+      <a href="https://t.me/ALTUSHKA_VPN_BOT">
+        <img src="assets/altushka-vpn-qr.jpg" width="148" alt="@ALTUSHKA_VPN_BOT QR code" />
+      </a>
+    </td>
+    <td>
+      <strong>ALTUSHKA VPN — <a href="https://t.me/ALTUSHKA_VPN_BOT">@ALTUSHKA_VPN_BOT</a></strong><br /><br />
+      Stable, low-latency VPN for AI coding tools, Claude Code, Cursor, Supabase, GitHub, and npm.<br />
+      Instant setup directly inside Telegram — open <a href="https://t.me/ALTUSHKA_VPN_BOT">t.me/ALTUSHKA_VPN_BOT</a> or scan the QR code.
+    </td>
+  </tr>
+</table>
+
+## License
+
+MIT — see [LICENSE](LICENSE).

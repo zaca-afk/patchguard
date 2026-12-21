@@ -1,0 +1,68 @@
+name: 'PatchGuard Security PR-Guard'
+description: 'Zero-dependency security scanner for Supabase RLS, Next.js auth/webhooks, secrets, and MCP configs.'
+branding:
+  icon: 'shield'
+  color: 'purple'
+
+inputs:
+  path:
+    description: 'Repository path to scan'
+    required: false
+    default: '.'
+  format:
+    description: 'Output format: terminal | json | sarif | pr-comment | agent-prompt'
+    required: false
+    default: 'pr-comment'
+  fail-on:
+    description: 'Exit code 1 threshold: critical | high | medium | none'
+    required: false
+    default: 'critical'
+  sarif-file:
+    description: 'Optional SARIF output file path to write alongside primary output'
+    required: false
+    default: ''
+
+outputs:
+  score:
+    description: 'Security score from 0 to 100'
+    value: ${{ steps.run.outputs.score }}
+  verdict:
+    description: 'BLOCK, FIX_FIRST, or READY'
+    value: ${{ steps.run.outputs.verdict }}
+  critical-count:
+    description: 'Number of CRITICAL findings'
+    value: ${{ steps.run.outputs.critical_count }}
+  report-file:
+    description: 'Path to generated formatted report file'
+    value: ${{ steps.run.outputs.report_file }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js 20
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Run PatchGuard scan
+      id: run
+      shell: bash
+      run: |
+        REPORT_FILE="${RUNNER_TEMP}/patchguard-report.out"
+        JSON_FILE="${RUNNER_TEMP}/patchguard-summary.json"
+        set +e
+        node "${{ github.action_path }}/bin/patchguard.js" scan "${{ inputs.path }}" --format json --fail-on none --out "$JSON_FILE"
+        node "${{ github.action_path }}/bin/patchguard.js" scan "${{ inputs.path }}" --format "${{ inputs.format }}" --fail-on "${{ inputs.fail-on }}" --out "$REPORT_FILE"
+        SCAN_EXIT=$?
+        if [ -n "${{ inputs.sarif-file }}" ]; then
+          node "${{ github.action_path }}/bin/patchguard.js" scan "${{ inputs.path }}" --format sarif --fail-on none --out "${{ inputs.sarif-file }}"
+        fi
+        SCORE=$(node -e "const r = require('$JSON_FILE'); console.log(r.summary.score);")
+        VERDICT=$(node -e "const r = require('$JSON_FILE'); console.log(r.summary.verdict);")
+        CRITICAL=$(node -e "const r = require('$JSON_FILE'); console.log(r.summary.critical);")
+        echo "score=${SCORE}" >> "$GITHUB_OUTPUT"
+        echo "verdict=${VERDICT}" >> "$GITHUB_OUTPUT"
+        echo "critical_count=${CRITICAL}" >> "$GITHUB_OUTPUT"
+        echo "report_file=${REPORT_FILE}" >> "$GITHUB_OUTPUT"
+        cat "$REPORT_FILE"
+        exit $SCAN_EXIT

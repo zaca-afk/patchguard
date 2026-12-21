@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PatchGuard — Security PR-Guard for Supabase, Next.js &amp; Claude Code</title>
+  <meta name="description" content="Zero-dependency CLI, GitHub Action, deterministic SQL fixer, and stdio MCP server catching RLS gaps, service_role JWT leaks, unauth API routes, and risky MCP configs." />
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-2: #18181b;
+      --border: #27272a;
+      --border-hi: #3f3f46;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --accent: #a78bfa;
+      --accent-bg: rgba(167, 139, 250, 0.12);
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      background-image: radial-gradient(900px 420px at 50% -80px, rgba(139, 92, 246, 0.16), transparent 70%);
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(9, 9, 11, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      height: 60px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -0.02em; font-size: 15px;
+    }
+    .brand-mark {
+      width: 24px; height: 24px; border-radius: 7px;
+      border: 1px solid rgba(167, 139, 250, 0.5);
+      background: linear-gradient(135deg, rgba(167,139,250,0.28), rgba(16,185,129,0.12));
+      display: grid; place-items: center; font-family: var(--mono); font-size: 12px; color: var(--accent);
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 13.5px; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 9px 15px; border-radius: 8px; font-size: 13.5px; font-weight: 560;
+      border: 1px solid var(--border-hi); background: var(--surface-2); color: var(--text);
+      cursor: pointer; transition: border-color .15s ease, background .15s ease, transform .15s ease;
+    }
+    .btn:hover { border-color: var(--accent); background: #1f1f24; }
+    .btn-primary {
+      background: var(--text); color: var(--bg); border-color: var(--text);
+    }
+    .btn-primary:hover { background: #e4e4e7; border-color: #e4e4e7; }
+    .btn-accent {
+      background: var(--accent-bg); color: var(--accent); border-color: rgba(167, 139, 250, 0.45);
+    }
+    .hero { padding: 84px 0 56px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 12px; color: var(--muted);
+      padding: 5px 12px; border: 1px solid var(--border); border-radius: 999px;
+      background: rgba(17, 17, 20, 0.9);
+      margin-bottom: 24px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+    h1 {
+      margin: 0 auto 18px; max-width: 820px;
+      font-size: clamp(36px, 5.2vw, 58px); line-height: 1.07; letter-spacing: -0.035em; font-weight: 700;
+    }
+    .subtitle {
+      margin: 0 auto 30px; max-width: 640px; font-size: 17px; color: var(--muted);
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 22px; }
+    .cmd-box {
+      display: inline-flex; align-items: center; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 14px; font-family: var(--mono); font-size: 13px; color: #e4e4e7;
+    }
+    .cmd-copy {
+      background: var(--surface-2); border: 1px solid var(--border-hi); color: var(--muted);
+      border-radius: 6px; padding: 4px 9px; font-size: 11.5px; cursor: pointer; font-family: var(--sans);
+    }
+    .cmd-copy:hover { color: var(--text); border-color: var(--accent); }
+    .stats {
+      margin: 54px auto 0; max-width: 860px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .stat { background: var(--surface); padding: 18px 14px; text-align: center; }
+    .stat-num { font-size: 22px; font-weight: 680; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .stat-lbl { font-size: 12px; color: var(--dim); margin-top: 2px; }
+
+    section { padding: 64px 0; border-top: 1px solid rgba(39, 39, 42, 0.65); }
+    .sec-head { max-width: 640px; margin-bottom: 32px; }
+    .eyebrow { font-family: var(--mono); font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+    h2 { margin: 0 0 10px; font-size: clamp(26px, 3vw, 34px); letter-spacing: -0.025em; }
+    .sec-desc { margin: 0; color: var(--muted); font-size: 15px; }
+
+    .console {
+      background: #0d0d10; border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+    }
+    .tabs {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 10px 12px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .tab {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 6px 12px; border-radius: 7px; font-size: 12.5px; font-family: var(--mono); cursor: pointer;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { background: var(--surface-2); border-color: var(--border-hi); color: var(--text); }
+    pre.preview {
+      margin: 0; padding: 22px; overflow-x: auto; font-family: var(--mono); font-size: 12.5px;
+      line-height: 1.6; color: #d4d4d8;
+    }
+    .tok-crit { color: var(--red); font-weight: 700; }
+    .tok-high { color: var(--amber); font-weight: 700; }
+    .tok-med { color: #38bdf8; font-weight: 600; }
+    .tok-ok { color: var(--green); font-weight: 600; }
+    .tok-dim { color: var(--dim); }
+
+    .rules-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+    }
+    .rule-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px;
+    }
+    .rule-card h3 {
+      margin: 0 0 14px; font-size: 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .count-tag {
+      font-family: var(--mono); font-size: 11px; color: var(--accent);
+      background: var(--accent-bg); padding: 2px 8px; border-radius: 999px;
+    }
+    .rule-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .rule-item {
+      display: grid; grid-template-columns: 98px 1fr; gap: 10px; font-size: 13px; align-items: start;
+      padding-bottom: 10px; border-bottom: 1px solid rgba(39, 39, 42, 0.7);
+    }
+    .rule-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .rule-id { font-family: var(--mono); font-size: 11.5px; color: #e4e4e7; }
+    .sev-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+    .s-c { background: var(--red); }
+    .s-h { background: var(--amber); }
+    .s-m { background: #38bdf8; }
+    .rule-txt { color: var(--muted); }
+
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .plan {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px;
+      display: flex; flex-direction: column;
+    }
+    .plan.featured { border-color: rgba(167, 139, 250, 0.55); background: linear-gradient(180deg, rgba(139,92,246,0.08), var(--surface) 45%); }
+    .plan-name { font-size: 14px; font-weight: 600; color: var(--muted); }
+    .plan-price { font-size: 36px; font-weight: 720; letter-spacing: -0.03em; margin: 10px 0 4px; font-variant-numeric: tabular-nums; }
+    .plan-sub { font-size: 12.5px; color: var(--dim); margin-bottom: 18px; }
+    .plan ul { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 9px; font-size: 13.5px; color: #d4d4d8; flex: 1; }
+    .plan li::before { content: "✓ "; color: var(--green); font-weight: 700; }
+    .todo-note { font-family: var(--mono); font-size: 11px; color: var(--dim); margin-top: 10px; text-align: center; }
+
+    .sponsor-card {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.1), var(--surface) 55%);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 14px;
+      padding: 28px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .sponsor-qr {
+      width: 140px;
+      height: 140px;
+      border-radius: 12px;
+      border: 1px solid var(--border-hi);
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #18181b;
+    }
+    .sponsor-body h3 { margin: 0 0 8px; font-size: 20px; letter-spacing: -0.02em; }
+    .sponsor-body p { margin: 0 0 18px; color: var(--muted); font-size: 14.5px; max-width: 560px; }
+
+    .faq { display: grid; gap: 12px; max-width: 820px; }
+    details {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px;
+    }
+    summary { cursor: pointer; font-weight: 560; font-size: 14.5px; }
+    details p { margin: 10px 0 0; color: var(--muted); font-size: 13.5px; }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 32px 0; color: var(--dim); font-size: 13px;
+      display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between;
+    }
+    @media (max-width: 860px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .rules-grid, .pricing-grid { grid-template-columns: 1fr; }
+      .sponsor-card { flex-direction: column; text-align: center; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top">
+        <span class="brand-mark">PG</span>
+        <span>PatchGuard</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#preview">Output</a>
+        <a href="#rules">21 Rules</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn" href="#pricing">Get Started</a>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero" style="border-top:0;">
+      <div class="pill"><span class="dot"></span> v0.1.0 · MIT · Zero runtime dependencies · Local &amp; offline</div>
+      <h1>Catch AI-shipped Supabase &amp; Next.js holes before merge.</h1>
+      <p class="subtitle">
+        Cross-migration RLS verification, offline JWT <code>service_role</code> decoding, Next.js auth/webhook checks, MCP config auditing, deterministic SQL fixes, and a native stdio MCP server in one zero-dep Node 20 CLI.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#preview">See live outputs</a>
+        <a class="btn btn-accent" href="https://github.com/zaca-afk/patchguard" data-todo="Replace with live GitHub repository URL">Star on GitHub</a>
+      </div>
+      <div>
+        <div class="cmd-box">
+          <span id="npx-cmd">npx patchguard scan .</span>
+          <button class="cmd-copy" type="button" data-copy="npx patchguard scan .">Copy</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-num">21</div><div class="stat-lbl">Deterministic Rules</div></div>
+        <div class="stat"><div class="stat-num">0</div><div class="stat-lbl">npm Dependencies</div></div>
+        <div class="stat"><div class="stat-num">4</div><div class="stat-lbl">Built-in MCP Tools</div></div>
+        <div class="stat"><div class="stat-num">5</div><div class="stat-lbl">CI / Agent Formats</div></div>
+      </div>
+    </section>
+
+    <section id="preview">
+      <div class="sec-head">
+        <div class="eyebrow">One engine, five outputs</div>
+        <h2>Fits terminals, GitHub PRs, and AI coding loops.</h2>
+        <p class="sec-desc">Run locally in milliseconds with zero telemetry, upload SARIF v2.1.0 to GitHub Code Scanning, or paste an exact remediation prompt back into Claude Code or Cursor.</p>
+      </div>
+      <div class="console">
+        <div class="tabs" role="tablist">
+          <button class="tab active" type="button" data-tab="terminal">Terminal</button>
+          <button class="tab" type="button" data-tab="pr">PR Comment</button>
+          <button class="tab" type="button" data-tab="mcp">MCP Setup</button>
+          <button class="tab" type="button" data-tab="prompt">Agent Prompt</button>
+        </div>
+        <pre class="preview" id="tab-content"></pre>
+      </div>
+    </section>
+
+    <section id="rules">
+      <div class="sec-head">
+        <div class="eyebrow">Rule Catalog</div>
+        <h2>21 checks tuned for Supabase + Next.js + Claude Code.</h2>
+        <p class="sec-desc">Designed to catch real production failures without screaming about harmless <code>anon</code> JWTs or cross-migration RLS files.</p>
+      </div>
+      <div class="rules-grid">
+        <div class="rule-card">
+          <h3>Supabase &amp; PostgreSQL SQL <span class="count-tag">7 rules</span></h3>
+          <ul class="rule-list">
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-c"></span>PG-SQL-001</span><span class="rule-txt">CREATE TABLE without ENABLE ROW LEVEL SECURITY across migrations (CWE-862)</span></li>
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-c"></span>PG-SQL-002</span><span class="rule-txt">Permissive USING (true) / WITH CHECK (true) policy without auth.uid() (CWE-284)</span></li>
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-c"></span>PG-SQL-003</span><span class="rule-txt">Client-editable user_metadata / raw_user_meta_data in RLS or auth.jwt() (CWE-269)</span></li>
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-h"></span>PG-SQL-004</span><span class="rule-txt">SECURITY DEFINER function missing SET search_path (CWE-426)</span></li>
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-h"></span>PG-SQL-005</span><span class="rule-txt">GRANT ALL or INSERT/UPDATE/DELETE to anon/public (CWE-732)</span></li>
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-h"></span>PG-SQL-006</span><span class="rule-txt">Public storage.buckets insert or open storage.objects write policy (CWE-732)</span></li>
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-m"></span>PG-SQL-007</span><span class="rule-txt">CREATE VIEW missing security_invoker = true (CWE-863)</span></li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <h3>Secrets &amp; Client Exposure <span class="count-tag">5 rules</span></h3>
+          <ul class="rule-list">
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-c"></span>PG-SEC-001</span><span class="rule-txt">Offline Base64URL JWT decode flagging role === service_role only (CWE-798)</span></li>
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-c"></span>PG-SEC-002</span><span class="rule-txt">service_role / sb_secret in NEXT_PUBLIC_/VITE_ or "use client" (CWE-200)</span></li>
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-c"></span>PG-SEC-003</span><span class="rule-txt">Hardcoded Anthropic, OpenAI, Stripe, GitHub, AWS, Google, Telegram tokens (CWE-798)</span></li>
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-h"></span>PG-SEC-004</span><span class="rule-txt">Committed real .env values or missing .env entries in .gitignore (CWE-312)</span></li>
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-h"></span>PG-SEC-005</span><span class="rule-txt">Privileged createClient in components/hooks or env secrets in JSON (CWE-200)</span></li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <h3>Next.js, API Routes &amp; Auth <span class="count-tag">6 rules</span></h3>
+          <ul class="rule-list">
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-c"></span>PG-NEXT-001</span><span class="rule-txt">supabase.auth.getSession() in Server Components, API routes, middleware (CWE-287)</span></li>
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-c"></span>PG-NEXT-002</span><span class="rule-txt">Mutating API route or Server Action DB write missing auth guard (CWE-306)</span></li>
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-c"></span>PG-NEXT-003</span><span class="rule-txt">Webhook handler parsing JSON without signature verification (CWE-345)</span></li>
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-h"></span>PG-NEXT-004</span><span class="rule-txt">IDOR ownership filter using untrusted body/params/formData ID (CWE-639)</span></li>
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-h"></span>PG-NEXT-005</span><span class="rule-txt">Wildcard CORS + credentials or open redirect from searchParams (CWE-942)</span></li>
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-h"></span>PG-NEXT-006</span><span class="rule-txt">dangerouslySetInnerHTML, eval, new Function, raw SQL interpolation (CWE-79)</span></li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <h3>MCP &amp; AI Agent Configs <span class="count-tag">3 rules</span></h3>
+          <ul class="rule-list">
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-c"></span>PG-MCP-001</span><span class="rule-txt">Hardcoded API keys/tokens in committed MCP JSON env blocks (CWE-798)</span></li>
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-m"></span>PG-MCP-002</span><span class="rule-txt">Unpinned npx -y package without @version tag (CWE-829)</span></li>
+            <li class="rule-item"><span class="rule-id"><span class="sev-dot s-h"></span>PG-MCP-003</span><span class="rule-txt">--dangerously-skip-permissions or wildcard Bash(*) allow rule (CWE-250)</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="sec-head">
+        <div class="eyebrow">Pricing</div>
+        <h2>Open-source core forever. Paid automation when teams scale.</h2>
+        <p class="sec-desc">Run the complete 21-rule engine locally or in GitHub Actions for free. Upgrade only for hosted PR dashboards, drift alerts, and team baselines.</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="plan">
+          <div class="plan-name">Open Source</div>
+          <div class="plan-price">$0</div>
+          <div class="plan-sub">MIT license · Unlimited local &amp; CI scans</div>
+          <ul>
+            <li>All 21 security rules</li>
+            <li>Cross-migration RLS + JWT decoder</li>
+            <li>Deterministic SQL &amp; .gitignore fixer</li>
+            <li>Composite GitHub Action + SARIF</li>
+            <li>Built-in stdio MCP server (4 tools)</li>
+          </ul>
+          <a class="btn" href="#preview">Run with npx</a>
+        </div>
+
+        <div class="plan featured">
+          <div class="plan-name">Pro PR-Guard (Waitlist)</div>
+          <div class="plan-price">$29<span style="font-size:15px;font-weight:500;color:var(--muted);">/mo</span></div>
+          <div class="plan-sub">Per organization · Up to 10 private repos</div>
+          <ul>
+            <li>Everything in Open Source</li>
+            <li>Zero-config GitHub PR bot comments</li>
+            <li>Historical score trend &amp; regression alerts</li>
+            <li>Telegram / Slack critical leak alerts</li>
+            <li>Custom org policy packs &amp; allowlists</li>
+          </ul>
+          <a class="btn btn-primary" href="https://github.com/zaca-afk/patchguard/issues/new?title=Pro+PR-Guard+Waitlist+(Card+%2F+USDT)&amp;body=Repos+to+guard%3A%0APreferred+payment+(Card+%2F+USDT)%3A%0ATelegram+or+email%3A" target="_blank" rel="noopener noreferrer">Join Pro Waitlist (Card / USDT)</a>
+        </div>
+
+        <div class="plan">
+          <div class="plan-name">Founding Pass</div>
+          <div class="plan-price">$99<span style="font-size:15px;font-weight:500;color:var(--muted);">/yr</span></div>
+          <div class="plan-sub">One-time annual pass · First 50 developers</div>
+          <ul>
+            <li>Full Pro PR-Guard access for 12 months</li>
+            <li>Priority rule requests (custom SQL/API)</li>
+            <li>Direct founder Telegram support channel</li>
+            <li>Locked-in renewal discount</li>
+          </ul>
+          <a class="btn btn-accent" href="https://github.com/zaca-afk/patchguard/issues/new?title=Founding+Pass+Reservation+(%2499%2Fyr)&amp;body=Preferred+payment+(Card+%2F+USDT)%3A%0ATelegram+or+email%3A" target="_blank" rel="noopener noreferrer">Reserve Founding Pass</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="sponsor">
+      <div class="sec-head">
+        <div class="eyebrow">Sponsor</div>
+        <h2>Reliable network access for AI dev workflows.</h2>
+      </div>
+      <div class="sponsor-card">
+        <a href="https://t.me/ALTUSHKA_VPN_BOT" target="_blank" rel="noopener noreferrer">
+          <img class="sponsor-qr" src="./altushka-vpn-qr.jpg" alt="@ALTUSHKA_VPN_BOT QR code" width="140" height="140" />
+        </a>
+        <div class="sponsor-body">
+          <h3>ALTUSHKA VPN · @ALTUSHKA_VPN_BOT</h3>
+          <p>Fast, low-latency VPN for Claude Code, Cursor, Supabase, GitHub, and AI APIs. Scan the QR code or launch the Telegram bot for instant setup.</p>
+          <a class="btn btn-accent" href="https://t.me/ALTUSHKA_VPN_BOT" target="_blank" rel="noopener noreferrer">Open @ALTUSHKA_VPN_BOT</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="sec-head">
+        <div class="eyebrow">FAQ</div>
+        <h2>Direct answers, no hand-waving.</h2>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>Does PatchGuard upload my source code or secrets anywhere?</summary>
+          <p>No. The v0.1.0 CLI, GitHub Action, and stdio MCP server run 100% locally with zero runtime dependencies and zero network calls. JWT decoding happens offline via Base64URL.</p>
+        </details>
+        <details>
+          <summary>Will it scream about my public Supabase anon key?</summary>
+          <p>No. PG-SEC-001 decodes the JWT payload offline and triggers only when <code>payload.role === "service_role"</code>. Public <code>anon</code> keys are intentionally ignored.</p>
+        </details>
+        <details>
+          <summary>What if I enable RLS in a second migration file?</summary>
+          <p>PatchGuard tracks <code>CREATE TABLE</code> and <code>ALTER TABLE ... ENABLE ROW LEVEL SECURITY</code> across every scanned <code>.sql</code> migration before reporting PG-SQL-001, eliminating single-file false positives.</p>
+        </details>
+        <details>
+          <summary>Does <code>patchguard fix</code> edit my TypeScript files automatically?</summary>
+          <p>No. Dry-run is the default. With <code>--write</code>, it only creates a new timestamped SQL migration file and updates <code>.gitignore</code>. Next.js <code>getSession()</code> → <code>getUser()</code> changes are printed as preview diffs so you verify destructuring manually.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>PatchGuard v0.1.0 · MIT Licensed · Zero dependencies</span>
+    <span><a href="https://github.com/zaca-afk/patchguard" data-todo="Replace with live repo URL">GitHub</a> · <a href="#pricing">Tribute / USDT</a> · <a href="https://t.me/ALTUSHKA_VPN_BOT" target="_blank" rel="noopener noreferrer">@ALTUSHKA_VPN_BOT</a></span>
+  </footer>
+
+  <script>
+    const PREVIEWS = {
+      terminal: [
+        'PatchGuard v0.1.0  Score: 0/100   BLOCK ',
+        'Scanned 11 file(s) in 32ms | Critical: 11  High: 15  Medium: 2  Total: 28',
+        '',
+        'CRITICAL PG-SQL-001 (CWE-862)  supabase/migrations/001_vulnerable.sql:4',
+        '         Table created without Row Level Security enabled',
+        '         Fix: Add "ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;"',
+        '',
+        'CRITICAL PG-SEC-001 (CWE-798)  src/lib/supabaseAdmin.ts:3',
+        '         Hardcoded Supabase service_role JWT detected',
+        '         Evidence: eyJhbGc...0001',
+        '         Fix: Rotate service_role key and load only from server env.',
+        '',
+        'CRITICAL PG-NEXT-001 (CWE-287) src/app/dashboard/page.tsx:5',
+        '         Insecure supabase.auth.getSession() on server',
+        '         Fix: Replace with supabase.auth.getUser().',
+      ].join('\n'),
+      pr: [
+        '## PatchGuard Security Check — `BLOCKED` (0/100)',
+        '',
+        '| Metric | Value |',
+        '| --- | --- |',
+        '| Files scanned | 11 |',
+        '| Critical | 11 |',
+        '| High | 15 |',
+        '| Medium | 2 |',
+        '',
+        '| Severity | Rule | Location | Issue |',
+        '| --- | --- | --- | --- |',
+        '| **CRITICAL** | `PG-SQL-001` | `001_vulnerable.sql:4` | Table created without RLS enabled |',
+        '| **CRITICAL** | `PG-SEC-001` | `supabaseAdmin.ts:3` | Hardcoded service_role JWT |',
+        '| **CRITICAL** | `PG-NEXT-003` | `webhooks/stripe/route.ts:4` | Webhook lacks signature check |',
+      ].join('\n'),
+      mcp: [
+        '{',
+        '  "mcpServers": {',
+        '    "patchguard": {',
+        '      "command": "npx",',
+        '      "args": ["-y", "patchguard@0.1.0", "mcp"]',
+        '    }',
+        '  }',
+        '}',
+        '',
+        '// Exposed stdio MCP tools (JSON-RPC 2.0, protocolVersion 2024-11-05):',
+        '// - scan_repository',
+        '// - check_supabase_rls',
+        '// - check_secrets_and_mcp',
+        '// - generate_rls_fix_sql',
+      ].join('\n'),
+      prompt: [
+        'Fix the following security findings reported by PatchGuard (score 0/100, verdict BLOCK).',
+        'Make minimal, exact fixes. Do not introduce hardcoded secrets or disable security checks.',
+        '',
+        '1. [CRITICAL] PG-SQL-001 (CWE-862) — supabase/migrations/001_vulnerable.sql:4',
+        '   Problem: Table public.orders has no ENABLE ROW LEVEL SECURITY across migrations.',
+        '   Required fix: Add ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY + owner policy.',
+        '',
+        '2. [CRITICAL] PG-NEXT-001 (CWE-287) — src/app/dashboard/page.tsx:5',
+        '   Required fix: Replace supabase.auth.getSession() with supabase.auth.getUser().',
+        '',
+        'After fixing, re-run: npx patchguard scan .',
+      ].join('\n'),
+    };
+
+    const contentEl = document.getElementById('tab-content');
+    function showTab(key) {
+      contentEl.textContent = PREVIEWS[key] || PREVIEWS.terminal;
+    }
+    showTab('terminal');
+
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        showTab(btn.dataset.tab);
+      });
+    });
+
+    document.querySelectorAll('[data-copy]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => (btn.textContent = orig), 1200);
+        } catch {
+          btn.textContent = 'Select';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

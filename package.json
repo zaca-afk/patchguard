@@ -1,0 +1,49 @@
+{
+  "name": "patchguard",
+  "version": "0.1.0",
+  "description": "Zero-dependency security PR-guard for Supabase, Next.js, and Claude Code/MCP repos: cross-migration RLS checks, offline JWT decoding, deterministic fixes, GitHub Action, and stdio MCP server.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://zaca-afk.github.io/patchguard/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zaca-afk/patchguard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zaca-afk/patchguard/issues"
+  },
+  "bin": {
+    "patchguard": "./bin/patchguard.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/scanner.test.js",
+    "scan:demo": "node bin/patchguard.js scan test/fixtures/vulnerable-app",
+    "scan:self": "node bin/patchguard.js scan src bin"
+  },
+  "keywords": [
+    "supabase",
+    "rls",
+    "nextjs",
+    "security",
+    "mcp",
+    "claude-code",
+    "sarif",
+    "github-action",
+    "ai-security",
+    "secret-scanner"
+  ],
+  "dependencies": {}
+}
