@@ -119,6 +119,8 @@ jobs:
 | Telegram/Slack leak drift alerts | — | Included | Included |
 | Priority custom rule requests | — | — | Included |
 
+**Upgrade:** [PatchGuard Pro ($29/mo) & Founding Pass ($99/yr)](https://web.tribute.tg/s/1h7K) · [Pay via Telegram](https://t.me/tribute/app?startapp=s1h7K)
+
 ## Sponsor
 
 <table>
