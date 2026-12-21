@@ -97,6 +97,55 @@ function inspectServerEntry(serverName, cfg, file, findings) {
       remediation: `Remove --dangerously-skip-permissions from committed configs and require explicit scoped tool allowlists.`,
     });
   }
+
+  // PG-MCP-004: Unencrypted non-loopback http:// remote MCP URL or hardcoded header token
+  const remoteUrl =
+    (typeof cfg.url === 'string' && cfg.url.trim()) ||
+    (typeof cfg.serverUrl === 'string' && cfg.serverUrl.trim()) ||
+    (typeof cfg.endpoint === 'string' && cfg.endpoint.trim()) ||
+    '';
+  if (/^http:\/\//i.test(remoteUrl)) {
+    let host = '';
+    try {
+      host = new URL(remoteUrl).hostname.toLowerCase();
+    } catch {
+      host = '';
+    }
+    if (host && host !== 'localhost' && host !== '127.0.0.1' && host !== '::1' && host !== '[::1]') {
+      findings.push({
+        ruleId: 'PG-MCP-004',
+        severity: 'HIGH',
+        cwe: 'CWE-319',
+        title: 'Unencrypted remote MCP server URL (http://)',
+        file: file.path,
+        line: findLine(file.content, remoteUrl),
+        evidence: `${serverName}.url=${remoteUrl.slice(0, 80)}`,
+        message: `MCP server "${serverName}" connects to remote host "${host}" over plaintext HTTP instead of HTTPS.`,
+        remediation: `Switch the remote MCP endpoint to https:// (or bind strictly to localhost/127.0.0.1 for local development).`,
+      });
+    }
+  }
+
+  if (cfg.headers && typeof cfg.headers === 'object') {
+    for (const [hdrKey, rawHdr] of Object.entries(cfg.headers)) {
+      if (typeof rawHdr !== 'string') continue;
+      const val = rawHdr.trim();
+      if (!val || val.includes('${') || PLACEHOLDER_RE.test(val)) continue;
+      if (/^(?:authorization|x-api-key|api-key|x-auth-token|x-access-token)$/i.test(hdrKey) || /^bearer\s+\S+/i.test(val)) {
+        findings.push({
+          ruleId: 'PG-MCP-004',
+          severity: 'HIGH',
+          cwe: 'CWE-798',
+          title: 'Hardcoded auth header in remote MCP config',
+          file: file.path,
+          line: findLine(file.content, `"${hdrKey}"`),
+          evidence: `${serverName}.headers.${hdrKey}=${redact(val)}`,
+          message: `Remote MCP config hardcodes "${hdrKey}" instead of referencing an environment variable.`,
+          remediation: `Replace the literal header value with an environment interpolation (e.g., "Bearer \${MCP_API_TOKEN}") and rotate the exposed token.`,
+        });
+      }
+    }
+  }
 }
 
 export function checkMcpConfig(files) {

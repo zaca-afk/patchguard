@@ -37,8 +37,8 @@ export function buildFixPlan(report, targetDir = '.') {
     const safeName = table.replace(/[^a-zA-Z0-9_."]/g, '');
     sqlLines.push(`ALTER TABLE ${safeName} ENABLE ROW LEVEL SECURITY;`);
     sqlLines.push(`-- Verify the ownership column name before uncommenting:`);
-    sqlLines.push(`-- CREATE POLICY "owner_select" ON ${safeName} FOR SELECT TO authenticated USING (auth.uid() = user_id);`);
-    sqlLines.push(`-- CREATE POLICY "owner_write" ON ${safeName} FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);`);
+    sqlLines.push(`-- CREATE POLICY "owner_select" ON ${safeName} FOR SELECT TO authenticated USING ((select auth.uid()) = user_id);`);
+    sqlLines.push(`-- CREATE POLICY "owner_write" ON ${safeName} FOR ALL TO authenticated USING ((select auth.uid()) = user_id) WITH CHECK ((select auth.uid()) = user_id);`);
     sqlLines.push('');
   }
 
@@ -48,7 +48,7 @@ export function buildFixPlan(report, targetDir = '.') {
       sqlChanges++;
       sqlLines.push(`-- Tighten permissive policy "${f.meta.policyName}" on ${f.meta.table}:`);
       sqlLines.push(`-- DROP POLICY IF EXISTS "${f.meta.policyName}" ON ${f.meta.table};`);
-      sqlLines.push(`-- CREATE POLICY "${f.meta.policyName}" ON ${f.meta.table} FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);`);
+      sqlLines.push(`-- CREATE POLICY "${f.meta.policyName}" ON ${f.meta.table} FOR ALL TO authenticated USING ((select auth.uid()) = user_id) WITH CHECK ((select auth.uid()) = user_id);`);
       sqlLines.push('');
     }
   }

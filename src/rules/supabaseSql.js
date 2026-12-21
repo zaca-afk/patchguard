@@ -1,4 +1,4 @@
-// Cross-migration SQL security checks for Supabase / PostgreSQL.
+// Cross-migration SQL security checks for Supabase / PostgreSQL (PG-SQL-001..009).
 
 const SKIP_SCHEMAS = new Set([
   'auth',
@@ -33,7 +33,6 @@ function stripSqlComments(sql) {
   while (i < len) {
     const ch = sql[i];
     const next = sql[i + 1];
-    // Single-quoted string
     if (ch === "'") {
       out += ch;
       i++;
@@ -52,7 +51,6 @@ function stripSqlComments(sql) {
       }
       continue;
     }
-    // Line comment
     if (ch === '-' && next === '-') {
       out += '  ';
       i += 2;
@@ -62,7 +60,6 @@ function stripSqlComments(sql) {
       }
       continue;
     }
-    // Block comment
     if (ch === '/' && next === '*') {
       out += '  ';
       i += 2;
@@ -168,6 +165,8 @@ export function checkSupabaseSql(files) {
 
   const createdTables = [];
   const rlsEnabledTables = new Set();
+  const dynamicSqlFunctions = [];
+  const revokedFunctions = new Set();
 
   for (const file of sqlFiles) {
     const cleaned = stripSqlComments(file.content);
@@ -206,7 +205,20 @@ export function checkSupabaseSql(files) {
         continue;
       }
 
-      // PG-SQL-002 & PG-SQL-003 & PG-SQL-006 (storage.objects) on CREATE POLICY
+      // Collect REVOKE ALL/EXECUTE ON FUNCTION ... FROM PUBLIC / anon (for PG-SQL-009)
+      const revokeFnRe =
+        /^\s*revoke\s+(?:all(?:\s+privileges)?|execute)\s+on\s+function\s+(?:(?:"?([A-Za-z_][A-Za-z0-9_]*)"?)\s*\.\s*)?"?([A-Za-z_][A-Za-z0-9_]*)"?\s*\([^)]*\)\s+from\s+([\s\S]+)$/i;
+      const revMatch = revokeFnRe.exec(text);
+      if (revMatch) {
+        const ref = normalizeTableRef(revMatch[1], revMatch[2]);
+        const targetRoles = revMatch[3].toLowerCase();
+        if (/\bpublic\b/.test(targetRoles) || /\banon\b/.test(targetRoles)) {
+          revokedFunctions.add(ref.fullName);
+        }
+        continue;
+      }
+
+      // PG-SQL-002, PG-SQL-003, PG-SQL-006 (storage.objects), PG-SQL-008 on CREATE POLICY
       const policyRe =
         /^\s*create\s+policy\s+(?:"([^"]+)"|([A-Za-z_][A-Za-z0-9_]*))\s+on\s+(?:(?:"?([A-Za-z_][A-Za-z0-9_]*)"?)\s*\.\s*)?"?([A-Za-z_][A-Za-z0-9_]*)"?/i;
       const pm = policyRe.exec(text);
@@ -221,7 +233,6 @@ export function checkSupabaseSql(files) {
         const permissiveTrue =
           /\busing\s*\(\s*true\s*\)/i.test(text) || /\bwith\s+check\s*\(\s*true\s*\)/i.test(text);
 
-        // PG-SQL-002: Permissive USING (true) / WITH CHECK (true)
         if (permissiveTrue && !hasAuthUid && !targetsServiceRoleOnly) {
           if (isWriteOrAll || !hasForClause || targetsAnonOrPublic) {
             findings.push({
@@ -233,13 +244,12 @@ export function checkSupabaseSql(files) {
               line,
               evidence: snippet(text),
               message: `Policy "${policyName}" on ${target.fullName} uses USING (true) / WITH CHECK (true) without auth.uid() scoping.`,
-              remediation: `Restrict "${policyName}" to authenticated owners (e.g., USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id)) or scope strictly to service_role.`,
+              remediation: `Restrict "${policyName}" to authenticated owners (e.g., USING ((select auth.uid()) = user_id) WITH CHECK ((select auth.uid()) = user_id)) or scope strictly to service_role.`,
               meta: { table: target.fullName, policyName },
             });
           }
         }
 
-        // PG-SQL-003: user_metadata / raw_user_meta_data used for authorization
         if (/\b(raw_user_meta_data|user_metadata)\b/i.test(text)) {
           findings.push({
             ruleId: 'PG-SQL-003',
@@ -250,12 +260,11 @@ export function checkSupabaseSql(files) {
             line,
             evidence: snippet(text),
             message: `Policy "${policyName}" on ${target.fullName} trusts user_metadata / raw_user_meta_data, which users can modify via supabase.auth.updateUser().`,
-            remediation: `Move roles and flags to app_metadata (raw_app_meta_data) or a server-managed table, then verify via auth.jwt() -> 'app_metadata'.`,
+            remediation: `Move roles and flags to app_metadata (raw_app_meta_data) or a server-managed table, then verify via (select auth.jwt()) -> 'app_metadata'.`,
             meta: { table: target.fullName, policyName },
           });
         }
 
-        // PG-SQL-006 (part B): Permissive storage.objects write policy without auth.uid()
         if (
           target.schema === 'storage' &&
           target.table === 'objects' &&
@@ -272,8 +281,34 @@ export function checkSupabaseSql(files) {
             line,
             evidence: snippet(text),
             message: `Storage policy "${policyName}" permits write/delete/all on storage.objects without checking auth.uid().`,
-            remediation: `Scope uploads and deletes to the caller folder, e.g., auth.uid()::text = (storage.foldername(name))[1].`,
+            remediation: `Scope uploads and deletes to the caller folder, e.g., (select auth.uid())::text = (storage.foldername(name))[1].`,
             meta: { table: 'storage.objects', policyName },
+          });
+        }
+
+        // PG-SQL-008: Unwrapped auth.uid() / auth.jwt() inside RLS policy (per-row re-evaluation)
+        const authCallRe = /\bauth\.(?:uid|jwt)\s*\(\s*\)/gi;
+        let ac;
+        let hasUnwrappedAuth = false;
+        while ((ac = authCallRe.exec(text)) !== null) {
+          const before = text.slice(Math.max(0, ac.index - 24), ac.index);
+          if (!/\(\s*select\s+$/i.test(before)) {
+            hasUnwrappedAuth = true;
+            break;
+          }
+        }
+        if (hasUnwrappedAuth && !targetsServiceRoleOnly) {
+          findings.push({
+            ruleId: 'PG-SQL-008',
+            severity: 'MEDIUM',
+            cwe: 'CWE-400',
+            title: 'Unwrapped auth.uid()/auth.jwt() in RLS policy degrades performance',
+            file: file.path,
+            line,
+            evidence: snippet(text),
+            message: `Policy "${policyName}" on ${target.fullName} invokes auth.uid()/auth.jwt() per row instead of via a cached initPlan subquery.`,
+            remediation: `Wrap calls in a scalar subquery: "(select auth.uid())" or "(select auth.jwt())".`,
+            meta: { table: target.fullName, policyName },
           });
         }
         continue;
@@ -294,26 +329,48 @@ export function checkSupabaseSql(files) {
         });
       }
 
-      // PG-SQL-004: SECURITY DEFINER function without SET search_path
-      if (
-        /^\s*create\s+(?:or\s+replace\s+)?function\b/i.test(text) &&
-        /\bsecurity\s+definer\b/i.test(text) &&
-        !/\bset\s+search_path\b/i.test(text)
-      ) {
-        const fnMatch = /create\s+(?:or\s+replace\s+)?function\s+([A-Za-z0-9_."]+)/i.exec(text);
-        const fnName = fnMatch ? fnMatch[1] : 'function';
-        findings.push({
-          ruleId: 'PG-SQL-004',
-          severity: 'HIGH',
-          cwe: 'CWE-426',
-          title: 'SECURITY DEFINER function missing SET search_path',
-          file: file.path,
-          line,
-          evidence: snippet(text),
-          message: `Function ${fnName} runs with SECURITY DEFINER without pinning search_path, allowing schema-shadowing hijacks.`,
-          remediation: `Add "SET search_path = public, pg_temp" (or empty "") to the function definition.`,
-          meta: { fnName },
-        });
+      // PG-SQL-004 & PG-SQL-009: CREATE FUNCTION checks
+      if (/^\s*create\s+(?:or\s+replace\s+)?function\b/i.test(text)) {
+        const fnHeaderMatch =
+          /create\s+(?:or\s+replace\s+)?function\s+(?:(?:"?([A-Za-z_][A-Za-z0-9_]*)"?)\s*\.\s*)?"?([A-Za-z_][A-Za-z0-9_]*)"?/i.exec(text);
+        const fnRef = fnHeaderMatch
+          ? normalizeTableRef(fnHeaderMatch[1], fnHeaderMatch[2])
+          : { schema: 'public', table: 'function', fullName: 'public.function' };
+        const fnName = fnHeaderMatch
+          ? fnHeaderMatch[1]
+            ? `${fnHeaderMatch[1]}.${fnHeaderMatch[2]}`
+            : fnHeaderMatch[2]
+          : 'function';
+
+        if (/\bsecurity\s+definer\b/i.test(text) && !/\bset\s+search_path\b/i.test(text)) {
+          findings.push({
+            ruleId: 'PG-SQL-004',
+            severity: 'HIGH',
+            cwe: 'CWE-426',
+            title: 'SECURITY DEFINER function missing SET search_path',
+            file: file.path,
+            line,
+            evidence: snippet(text),
+            message: `Function ${fnName} runs with SECURITY DEFINER without pinning search_path, allowing schema-shadowing hijacks.`,
+            remediation: `Add "SET search_path = public, pg_temp" (or empty "") to the function definition.`,
+            meta: { fnName },
+          });
+        }
+
+        // PG-SQL-009: Dynamic SQL execution function (exec_sql or plpgsql EXECUTE)
+        const isExecName = /^(?:exec|run|eval|raw|execute)_sql$/i.test(fnRef.table);
+        const isPlpgsql = /\blanguage\s+plpgsql\b/i.test(text);
+        const hasDynamicExecute =
+          isPlpgsql && /\bexecute\s+(?:format\s*\(|[a-z_][a-z0-9_]*|'|\$)/i.test(text);
+        if (!SKIP_SCHEMAS.has(fnRef.schema) && (isExecName || hasDynamicExecute)) {
+          dynamicSqlFunctions.push({
+            fullName: fnRef.fullName,
+            fnName,
+            file: file.path,
+            line,
+            snippet: snippet(text),
+          });
+        }
       }
 
       // PG-SQL-005: Excessive GRANT ALL or write privileges to anon / public
@@ -396,6 +453,26 @@ export function checkSupabaseSql(files) {
         message: `Table ${tbl.fullName} has no matching ALTER TABLE ${tbl.fullName} ENABLE ROW LEVEL SECURITY across scanned migrations.`,
         remediation: `Add "ALTER TABLE ${tbl.fullName} ENABLE ROW LEVEL SECURITY;" plus explicit owner-scoped policies in a new migration.`,
         meta: { table: tbl.fullName },
+      });
+    }
+  }
+
+  // Cross-migration check for PG-SQL-009 (dynamic SQL functions callable without REVOKE)
+  const reportedDynFn = new Set();
+  for (const fn of dynamicSqlFunctions) {
+    if (!revokedFunctions.has(fn.fullName) && !reportedDynFn.has(fn.fullName)) {
+      reportedDynFn.add(fn.fullName);
+      findings.push({
+        ruleId: 'PG-SQL-009',
+        severity: 'CRITICAL',
+        cwe: 'CWE-89',
+        title: 'Dynamic SQL function exposed without REVOKE EXECUTE',
+        file: fn.file,
+        line: fn.line,
+        evidence: fn.snippet,
+        message: `Function ${fn.fnName} executes dynamic SQL (EXECUTE / exec_sql) with no matching REVOKE EXECUTE FROM PUBLIC / anon across migrations.`,
+        remediation: `Remove dynamic SQL RPCs if unnecessary, or add "REVOKE ALL ON FUNCTION ${fn.fullName}(...) FROM PUBLIC, anon, authenticated;" and grant only to service_role.`,
+        meta: { fnName: fn.fullName },
       });
     }
   }

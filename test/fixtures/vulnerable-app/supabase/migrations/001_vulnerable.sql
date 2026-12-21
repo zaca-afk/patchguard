@@ -49,3 +49,13 @@ VALUES ('avatars', 'avatars', true);
 -- PG-SQL-007: View without security_invoker = true
 CREATE VIEW public.order_summary AS
 SELECT id, total_cents FROM public.orders;
+
+-- PG-SQL-009: Dynamic SQL RPC without REVOKE EXECUTE FROM PUBLIC / anon
+CREATE OR REPLACE FUNCTION public.exec_sql(query text)
+RETURNS void
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  EXECUTE query;
+END;
+$$;

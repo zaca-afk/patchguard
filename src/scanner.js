@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { runAllRules, RULE_CATALOG } from './rules/index.js';
+import { filterByBaseline } from './baseline.js';
 
 const SKIP_DIRS = new Set([
   'node_modules',
@@ -107,7 +109,7 @@ function walkDir(dir, baseRoot, outFiles, seenPaths) {
   }
 }
 
-export function computeSummary(findings, filesScanned) {
+export function computeSummary(findings, filesScanned, extra = {}) {
   let critical = 0;
   let high = 0;
   let medium = 0;
@@ -127,10 +129,42 @@ export function computeSummary(findings, filesScanned) {
     high,
     medium,
     total: findings.length,
+    suppressedByBaseline: extra.suppressedByBaseline || 0,
     score,
     verdict,
     ruleCount: RULE_CATALOG.length,
   };
+}
+
+function getChangedFiles(baseRoot, sinceRef, changedOnly) {
+  const changed = new Set();
+  const addLines = (out) => {
+    for (const raw of out.split(/\r?\n/)) {
+      const trimmed = raw.trim();
+      if (trimmed) changed.add(trimmed.split('\\').join('/'));
+    }
+  };
+  if (sinceRef) {
+    const out = execFileSync('git', ['diff', '--name-only', `${sinceRef}...HEAD`], {
+      cwd: baseRoot,
+      encoding: 'utf8',
+    });
+    addLines(out);
+  }
+  if (changedOnly) {
+    const statusOut = execFileSync('git', ['status', '--porcelain'], {
+      cwd: baseRoot,
+      encoding: 'utf8',
+    });
+    for (const line of statusOut.split(/\r?\n/)) {
+      if (line.length > 3) {
+        const filePart = line.slice(3).trim();
+        const renamed = filePart.includes(' -> ') ? filePart.split(' -> ').pop() : filePart;
+        changed.add(renamed.split('\\').join('/'));
+      }
+    }
+  }
+  return changed;
 }
 
 export function scanPaths(targets, options = {}) {
@@ -192,7 +226,25 @@ export function scanPaths(targets, options = {}) {
     }
   }
 
-  const findings = Array.from(dedupMap.values()).sort((a, b) => {
+  let findings = Array.from(dedupMap.values());
+
+  // Git diff filter: keep full cross-file context during rule execution,
+  // then restrict reported findings to changed files only.
+  let diffFilterActive = false;
+  if (options.since || options.changedOnly) {
+    const changedSet = getChangedFiles(baseRoot, options.since, options.changedOnly);
+    diffFilterActive = true;
+    findings = findings.filter((f) => changedSet.has(f.file));
+  }
+
+  let suppressedByBaseline = 0;
+  if (options.baseline) {
+    const filtered = filterByBaseline(findings, options.baseline);
+    findings = filtered.activeFindings;
+    suppressedByBaseline = filtered.suppressedCount;
+  }
+
+  findings.sort((a, b) => {
     const sa = SEVERITY_ORDER[a.severity] ?? 9;
     const sb = SEVERITY_ORDER[b.severity] ?? 9;
     if (sa !== sb) return sa - sb;
@@ -200,14 +252,15 @@ export function scanPaths(targets, options = {}) {
     return a.line - b.line;
   });
 
-  const summary = computeSummary(findings, files.length);
+  const summary = computeSummary(findings, files.length, { suppressedByBaseline });
 
   return {
     tool: 'patchguard',
-    version: '0.1.0',
+    version: '0.2.0',
     targets: resolvedTargets.map((t) => toPosix(t)),
     baseRoot: toPosix(baseRoot),
     durationMs: Date.now() - startMs,
+    diffFilterActive,
     summary,
     findings,
   };

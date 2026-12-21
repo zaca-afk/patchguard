@@ -21,6 +21,10 @@ inputs:
     description: 'Optional SARIF output file path to write alongside primary output'
     required: false
     default: ''
+  baseline:
+    description: 'Optional path to .patchguard-baseline.json to suppress accepted legacy debt'
+    required: false
+    default: ''
 
 outputs:
   score:
@@ -39,10 +43,10 @@ outputs:
 runs:
   using: 'composite'
   steps:
-    - name: Setup Node.js 20
+    - name: Setup Node.js 24
       uses: actions/setup-node@v4
       with:
-        node-version: '20'
+        node-version: '24'
 
     - name: Run PatchGuard scan
       id: run
@@ -50,12 +54,16 @@ runs:
       run: |
         REPORT_FILE="${RUNNER_TEMP}/patchguard-report.out"
         JSON_FILE="${RUNNER_TEMP}/patchguard-summary.json"
+        BASELINE_ARGS=""
+        if [ -n "${{ inputs.baseline }}" ]; then
+          BASELINE_ARGS="--baseline ${{ inputs.baseline }}"
+        fi
         set +e
-        node "${{ github.action_path }}/bin/patchguard.js" scan "${{ inputs.path }}" --format json --fail-on none --out "$JSON_FILE"
-        node "${{ github.action_path }}/bin/patchguard.js" scan "${{ inputs.path }}" --format "${{ inputs.format }}" --fail-on "${{ inputs.fail-on }}" --out "$REPORT_FILE"
+        node "${{ github.action_path }}/bin/patchguard.js" scan "${{ inputs.path }}" --format json --fail-on none $BASELINE_ARGS --out "$JSON_FILE"
+        node "${{ github.action_path }}/bin/patchguard.js" scan "${{ inputs.path }}" --format "${{ inputs.format }}" --fail-on "${{ inputs.fail-on }}" $BASELINE_ARGS --out "$REPORT_FILE"
         SCAN_EXIT=$?
         if [ -n "${{ inputs.sarif-file }}" ]; then
-          node "${{ github.action_path }}/bin/patchguard.js" scan "${{ inputs.path }}" --format sarif --fail-on none --out "${{ inputs.sarif-file }}"
+          node "${{ github.action_path }}/bin/patchguard.js" scan "${{ inputs.path }}" --format sarif --fail-on none $BASELINE_ARGS --out "${{ inputs.sarif-file }}"
         fi
         SCORE=$(node -e "const r = require('$JSON_FILE'); console.log(r.summary.score);")
         VERDICT=$(node -e "const r = require('$JSON_FILE'); console.log(r.summary.verdict);")

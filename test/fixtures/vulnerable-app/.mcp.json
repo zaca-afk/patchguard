@@ -6,6 +6,12 @@
       "env": {
         "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_K9mQ2vR7wT4nB8jL3cF6hY1pZ5xD2"
       }
+    },
+    "remote-insecure": {
+      "url": "http://mcp.internal.example.net/sse",
+      "headers": {
+        "Authorization": "Bearer live_hdr_tok_98kL4mP2xQ7v"
+      }
     }
   }
 }

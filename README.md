@@ -1,16 +1,17 @@
 # PatchGuard
 
-Zero-dependency security PR-guard for **Supabase + Next.js + Claude Code / MCP** repositories.
+Zero-dependency security PR-guard for **Supabase + Edge Functions + Next.js + Claude Code / MCP** repositories.
 
-**[Live Landing Page](https://zaca-afk.github.io/patchguard/)** · **[GitHub Repository](https://github.com/zaca-afk/patchguard)**
+**[Interactive Browser Playground & Docs](https://zaca-afk.github.io/patchguard/)** · **[GitHub Repository](https://github.com/zaca-afk/patchguard)**
 
 > **Sponsor:** Need fast, low-latency access to Claude Code, Supabase, GitHub & AI APIs? Try **[@ALTUSHKA_VPN_BOT](https://t.me/ALTUSHKA_VPN_BOT)** in Telegram.
 
-- **21 deterministic rules** across cross-migration SQL RLS, offline JWT `service_role` decoding, Next.js auth/webhook/IDOR checks, and committed MCP/agent JSON configs.
+- **25 deterministic rules** across cross-migration SQL RLS (`initPlan` `(select auth.uid())`, dynamic SQL `exec_sql`), Supabase Edge Functions (`verify_jwt = false` + `service_role`), offline JWT `service_role` decoding, Next.js auth/webhook/IDOR checks, and committed MCP/agent JSON configs (including plaintext `http://` endpoints).
 - **Zero runtime dependencies** (pure ESM, Node.js `>= 20`), offline execution, zero telemetry.
+- **Legacy-debt CI lock-in:** `--write-baseline` / `--baseline` suppresses accepted legacy debt by SHA-256 fingerprint while blocking *new* regressions; `--since <git-ref>` and `--changed-only` keep full SQL context while scoping reports to PR diffs.
 - **5 output formats:** `terminal`, `json`, `sarif` (v2.1.0), `pr-comment`, `agent-prompt`.
-- **Deterministic auto-fixer:** dry-run by default; `--write` generates a timestamped Supabase SQL migration and updates `.gitignore` (preview diffs only for `getSession()` → `getUser()`).
-- **Native stdio MCP server** (`patchguard mcp`) with 4 tools for Claude Code, Cursor, and Antigravity.
+- **Deterministic auto-fixer:** dry-run by default; `--write` generates a timestamped Supabase SQL migration (using `(select auth.uid())`) and updates `.gitignore`.
+- **Native stdio MCP server** (`patchguard mcp`) with **5 tools** for Claude Code, Cursor, and Antigravity.
 
 ## Quickstart
 
@@ -18,21 +19,23 @@ Zero-dependency security PR-guard for **Supabase + Next.js + Claude Code / MCP**
 # Scan current repository (zero npm signup needed)
 npx github:zaca-afk/patchguard scan .
 
-# Generate SARIF v2.1.0 for GitHub Code Scanning
-npx github:zaca-afk/patchguard scan . --format sarif --out patchguard.sarif
+# Snapshot legacy debt once, then fail CI only on NEW findings
+npx github:zaca-afk/patchguard scan . --write-baseline
+npx github:zaca-afk/patchguard scan . --baseline .patchguard-baseline.json --fail-on high
 
-# Generate Markdown PR comment or agent remediation prompt
-npx github:zaca-afk/patchguard scan . --format pr-comment --fail-on high
+# Scan only files changed on your PR branch (preserves cross-migration SQL context)
+npx github:zaca-afk/patchguard scan . --since origin/main --format pr-comment
+
+# Generate SARIF v2.1.0 or agent remediation prompt
+npx github:zaca-afk/patchguard scan . --format sarif --out patchguard.sarif
 npx github:zaca-afk/patchguard scan . --format agent-prompt
 
-# Preview deterministic fixes (dry-run)
+# Preview or emit deterministic SQL / .gitignore fixes
 npx github:zaca-afk/patchguard fix .
-
-# Emit SQL migration + .gitignore patch
 npx github:zaca-afk/patchguard fix . --write
 ```
 
-After cloning this repo, run `npm run scan:demo` to see all 21 rules fire on the included vulnerable fixture.
+After cloning this repo, run `npm run scan:demo` to see all **25** rules fire on the included vulnerable fixture.
 
 ## Score & Verdicts
 
@@ -42,7 +45,7 @@ After cloning this repo, run `npm run scan:demo` to see all 21 rules fire on the
 - `FIX_FIRST`: zero `CRITICAL`, at least one `HIGH` or `score < 80`
 - `READY`: zero `CRITICAL`/`HIGH` and `score >= 80`
 
-## All 21 Rules
+## All 25 Rules
 
 | ID | Category | Severity | CWE | Check |
 | --- | --- | --- | --- | --- |
@@ -53,6 +56,9 @@ After cloning this repo, run `npm run scan:demo` to see all 21 rules fire on the
 | `PG-SQL-005` | Supabase SQL | HIGH | CWE-732 | `GRANT ALL` or `INSERT/UPDATE/DELETE` to `anon`/`public` |
 | `PG-SQL-006` | Supabase SQL | HIGH | CWE-732 | Public `storage.buckets` insert or open `storage.objects` write policy without `auth.uid()` |
 | `PG-SQL-007` | Supabase SQL | MEDIUM | CWE-863 | `CREATE VIEW` without `security_invoker = true` |
+| `PG-SQL-008` | Supabase SQL | MEDIUM | CWE-400 | Unwrapped `auth.uid()` / `auth.jwt()` in RLS policy (use `(select auth.uid())` initPlan) |
+| `PG-SQL-009` | Supabase SQL | CRITICAL | CWE-89 | Dynamic SQL function (`EXECUTE` / `exec_sql`) without `REVOKE EXECUTE FROM PUBLIC, anon` |
+| `PG-EDGE-001` | Edge Functions | CRITICAL | CWE-306 | `supabase/functions/**` using `service_role` / `sb_secret_` without caller JWT or webhook signature check (`config.toml` aware) |
 | `PG-SEC-001` | Secrets | CRITICAL | CWE-798 | Offline Base64URL JWT decode matching `role === "service_role"` (`anon` keys ignored) |
 | `PG-SEC-002` | Secrets | CRITICAL | CWE-200 | `SUPABASE_SERVICE_ROLE_KEY` or `sb_secret_` in `NEXT_PUBLIC_`/`VITE_` or `"use client"` |
 | `PG-SEC-003` | Secrets | CRITICAL | CWE-798 | Provider secret literals (Anthropic, OpenAI, Stripe, GitHub, AWS, Google, Telegram) |
@@ -63,29 +69,31 @@ After cloning this repo, run `npm run scan:demo` to see all 21 rules fire on the
 | `PG-NEXT-003` | Next.js | CRITICAL | CWE-345 | Webhook handler parsing JSON without signature verification |
 | `PG-NEXT-004` | Next.js | HIGH | CWE-639 | IDOR ownership filter using untrusted request body/params/formData ID |
 | `PG-NEXT-005` | Next.js | HIGH | CWE-942 | Wildcard CORS + `Allow-Credentials: true` or open redirect from `searchParams` |
-| `PG-NEXT-006` | Next.js | HIGH | CWE-79 | `dangerouslySetInnerHTML`, `eval`, `new Function`, unsafe raw SQL, or SQL template interpolation |
+| `PG-NEXT-006` | Next.js | HIGH | CWE-79 | Unsafe raw HTML prop, dynamic code evaluation, unsafe raw SQL, or SQL template interpolation |
 | `PG-MCP-001` | MCP Config | CRITICAL | CWE-798 | Hardcoded API keys/tokens in committed MCP/agent JSON `env` blocks |
 | `PG-MCP-002` | MCP Config | MEDIUM | CWE-829 | Unpinned `npx -y <pkg>` without `@version` in MCP args |
 | `PG-MCP-003` | MCP Config | HIGH | CWE-250 | `--dangerously-skip-permissions` or wildcard `Bash(*)` allow rule in shared agent config |
+| `PG-MCP-004` | MCP Config | HIGH | CWE-319 | Unencrypted non-loopback `http://` remote MCP URL or hardcoded auth header |
 
 ## MCP Server Setup (Claude Code / Cursor / Antigravity)
 
-Add to `.mcp.json` (or your IDE MCP config):
+Add to `.mcp.json` (also ships `glama.json`, `smithery.yaml`, and `server.json`):
 
 ```json
 {
   "mcpServers": {
     "patchguard": {
       "command": "npx",
-      "args": ["-y", "github:zaca-afk/patchguard#v0.1.0", "mcp"]
+      "args": ["-y", "github:zaca-afk/patchguard#v0.2.0", "mcp"]
     }
   }
 }
 ```
 
 Tools exposed over JSON-RPC 2.0 (`protocolVersion: "2024-11-05"`):
-- `scan_repository` — full 21-rule scan (optional `categories` filter)
-- `check_supabase_rls` — SQL migrations only
+- `scan_repository` — full 25-rule scan (optional `categories` filter)
+- `check_supabase_rls` — SQL migrations & initPlan/dynamic SQL checks
+- `check_edge_functions` — Supabase Edge Functions + `config.toml` audit
 - `check_secrets_and_mcp` — secrets, JWTs, `.env`, and MCP JSON configs
 - `generate_rls_fix_sql` — dry-run deterministic SQL remediation migration
 
@@ -100,11 +108,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: zaca-afk/patchguard@v0.1.0
+      - uses: zaca-afk/patchguard@v0.2.0
         with:
           path: '.'
           format: 'pr-comment'
-          fail-on: 'critical'
+          fail-on: 'high'
+          baseline: '.patchguard-baseline.json'
           sarif-file: 'patchguard.sarif'
 ```
 
@@ -112,9 +121,9 @@ jobs:
 
 | Feature | Open Source (MIT) | Pro PR-Guard ($29/mo) | Founding Pass ($99/yr) |
 | --- | --- | --- | --- |
-| 21-rule CLI, Action, SARIF, MCP | Included | Included | Included |
-| Deterministic SQL + `.gitignore` fixer | Included | Included | Included |
-| Hosted PR bot dashboard & history | — | Included (10 repos) | Included (annual) |
+| 25-rule CLI, Action, SARIF, 5 MCP tools | Included | Included | Included |
+| `--baseline`, `--since`, SQL/`.gitignore` fixer | Included | Included | Included |
+| Concierge PR-bot & SARIF onboarding | — | Included (10 repos) | Included (annual) |
 | Telegram/Slack leak drift alerts | — | Included | Included |
 | Priority custom rule requests | — | — | Included |
 

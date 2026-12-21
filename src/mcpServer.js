@@ -8,14 +8,14 @@ const MCP_TOOLS = [
   {
     name: 'scan_repository',
     description:
-      'Run all 21 PatchGuard security rules across a Supabase/Next.js/MCP repository and return score, verdict, and findings.',
+      'Run all 25 PatchGuard security rules across a Supabase/Edge Functions/Next.js/MCP repository and return score, verdict, and findings.',
     inputSchema: {
       type: 'object',
       properties: {
         path: { type: 'string', description: 'Repository directory path (defaults to current working directory).' },
         categories: {
           type: 'array',
-          items: { type: 'string', enum: ['supabase-sql', 'secrets', 'nextjs', 'mcp-config'] },
+          items: { type: 'string', enum: ['supabase-sql', 'edge-functions', 'secrets', 'nextjs', 'mcp-config'] },
           description: 'Optional subset of rule categories to execute.',
         },
       },
@@ -24,11 +24,22 @@ const MCP_TOOLS = [
   {
     name: 'check_supabase_rls',
     description:
-      'Run cross-migration Supabase/PostgreSQL SQL RLS, policy, metadata, SECURITY DEFINER, GRANT, storage, and view checks.',
+      'Run cross-migration Supabase/PostgreSQL SQL RLS, policy, initPlan performance, dynamic SQL, SECURITY DEFINER, GRANT, storage, and view checks.',
     inputSchema: {
       type: 'object',
       properties: {
         path: { type: 'string', description: 'Repository or migrations directory path.' },
+      },
+    },
+  },
+  {
+    name: 'check_edge_functions',
+    description:
+      'Scan Supabase Edge Functions (supabase/functions/**) and supabase/config.toml for unauthenticated service_role / sb_secret usage.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        path: { type: 'string', description: 'Repository directory path.' },
       },
     },
   },
@@ -85,6 +96,13 @@ function handleToolCall(name, args = {}) {
       isError: false,
     };
   }
+  if (name === 'check_edge_functions') {
+    const report = scanRepository(target, { categories: ['edge-functions'] });
+    return {
+      content: [{ type: 'text', text: JSON.stringify(report, null, 2) }],
+      isError: false,
+    };
+  }
   if (name === 'check_secrets_and_mcp') {
     const report = scanRepository(target, { categories: ['secrets', 'mcp-config'] });
     return {
@@ -124,7 +142,7 @@ function handleRequest(msg) {
         },
         serverInfo: {
           name: 'patchguard',
-          version: '0.1.0',
+          version: '0.2.0',
         },
       });
       return;

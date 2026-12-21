@@ -26,14 +26,16 @@ export function formatTerminal(report, options = {}) {
       `Score: ${ansi('1', `${summary.score}/100`, color)}  ` +
       `${verdictBadge(summary.verdict, color)}`
   );
+  const suppressedNote =
+    summary.suppressedByBaseline > 0 ? `  Suppressed (baseline): ${summary.suppressedByBaseline}` : '';
   lines.push(
     `Scanned ${summary.filesScanned} file(s) in ${report.durationMs}ms | ` +
-      `Critical: ${summary.critical}  High: ${summary.high}  Medium: ${summary.medium}  Total: ${summary.total}`
+      `Critical: ${summary.critical}  High: ${summary.high}  Medium: ${summary.medium}  Total: ${summary.total}${suppressedNote}`
   );
   lines.push('');
 
   if (findings.length === 0) {
-    lines.push(ansi('32', 'No security issues found across 21 PatchGuard rules.', color));
+    lines.push(ansi('32', `No security issues found across ${summary.ruleCount} PatchGuard rules.`, color));
     return lines.join('\n');
   }
 
@@ -73,7 +75,7 @@ export function formatSarif(report) {
           driver: {
             name: 'PatchGuard',
             version: report.version,
-            informationUri: 'https://github.com/patchguard/patchguard',
+            informationUri: 'https://github.com/zaca-afk/patchguard',
             rules: RULE_CATALOG.map((r) => ({
               id: r.id,
               name: r.id,
@@ -130,12 +132,15 @@ export function formatPrComment(report) {
     `| Critical | ${summary.critical} |`,
     `| High | ${summary.high} |`,
     `| Medium | ${summary.medium} |`,
+    ...(summary.suppressedByBaseline > 0
+      ? [`| Suppressed (baseline) | ${summary.suppressedByBaseline} |`]
+      : []),
     `| Duration | ${report.durationMs}ms |`,
     '',
   ];
 
   if (findings.length === 0) {
-    lines.push('All 21 Supabase RLS, Next.js auth/webhook, secret, and MCP config checks passed.');
+    lines.push(`All ${summary.ruleCount} Supabase RLS, Edge Function, Next.js auth/webhook, secret, and MCP config checks passed.`);
     return lines.join('\n');
   }
 
@@ -157,7 +162,7 @@ export function formatPrComment(report) {
   lines.push('');
   lines.push('</details>');
   lines.push('');
-  lines.push('_Generated locally by PatchGuard CLI v0.1.0 (zero telemetry)._');
+  lines.push(`_Generated locally by PatchGuard CLI v${report.version} (zero telemetry)._`);
   return lines.join('\n');
 }
 

@@ -1,7 +1,7 @@
 {
   "name": "patchguard",
-  "version": "0.1.0",
-  "description": "Zero-dependency security PR-guard for Supabase, Next.js, and Claude Code/MCP repos: cross-migration RLS checks, offline JWT decoding, deterministic fixes, GitHub Action, and stdio MCP server.",
+  "version": "0.2.0",
+  "description": "Zero-dependency security PR-guard for Supabase RLS, Edge Functions, Next.js, and Claude Code/MCP repos: 25 deterministic rules, baseline mode, git diff scanning, deterministic fixes, GitHub Action, and stdio MCP server.",
   "type": "module",
   "license": "MIT",
   "homepage": "https://zaca-afk.github.io/patchguard/",

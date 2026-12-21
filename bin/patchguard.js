@@ -6,31 +6,37 @@ import { buildFixPlan, applyFixPlan, formatFixPlan } from '../src/fixer.js';
 import { formatReport } from '../src/formatters.js';
 import { RULE_CATALOG } from '../src/rules/index.js';
 import { startMcpServer } from '../src/mcpServer.js';
+import { loadBaseline, writeBaseline } from '../src/baseline.js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 
 function printHelp() {
   const lines = [
     `PatchGuard v${VERSION} — Zero-dependency security PR-guard for Supabase, Next.js & MCP`,
     '',
     'Usage:',
-    '  patchguard scan [path...] [options]    Scan repository or paths across 21 rules',
+    '  patchguard scan [path...] [options]    Scan repository or paths across 25 rules',
     '  patchguard fix [path] [--write]        Preview (or emit) deterministic SQL/.gitignore fixes',
-    '  patchguard mcp                         Start stdio JSON-RPC 2.0 MCP server',
-    '  patchguard rules                       List all 21 security rules',
+    '  patchguard mcp                         Start stdio JSON-RPC 2.0 MCP server (5 tools)',
+    '  patchguard rules                       List all 25 security rules',
     '  patchguard --version                   Print version',
     '  patchguard --help                      Show this help',
     '',
     'Scan options:',
     '  --format <terminal|json|sarif|pr-comment|agent-prompt>  Output format (default: terminal)',
     '  --fail-on <critical|high|medium|none>                   Exit 1 threshold (default: critical)',
+    '  --baseline <file>                                       Suppress accepted legacy findings',
+    '  --write-baseline [file]                                 Save current findings as baseline (default: .patchguard-baseline.json)',
+    '  --since <git-ref>                                       Report findings only on files changed since git ref',
+    '  --changed-only                                          Report findings only on modified/untracked files',
     '  --out <file>                                            Write formatted report to file',
     '  --no-color                                              Disable ANSI colors',
     '',
     'Examples:',
     '  patchguard scan .',
-    '  patchguard scan . --format sarif --out patchguard.sarif',
-    '  patchguard scan . --format pr-comment --fail-on high',
+    '  patchguard scan . --write-baseline',
+    '  patchguard scan . --baseline .patchguard-baseline.json --fail-on high',
+    '  patchguard scan . --since origin/main --format pr-comment',
     '  patchguard fix . --write',
   ];
   process.stdout.write(lines.join('\n') + '\n');
@@ -44,6 +50,10 @@ function parseFlags(argv) {
     out: null,
     noColor: false,
     write: false,
+    baseline: null,
+    writeBaseline: null,
+    since: null,
+    changedOnly: false,
   };
 
   for (let i = 0; i < argv.length; i++) {
@@ -60,6 +70,25 @@ function parseFlags(argv) {
       flags.out = argv[++i];
     } else if (arg.startsWith('--out=')) {
       flags.out = arg.slice('--out='.length);
+    } else if (arg === '--baseline' && i + 1 < argv.length) {
+      flags.baseline = argv[++i];
+    } else if (arg.startsWith('--baseline=')) {
+      flags.baseline = arg.slice('--baseline='.length);
+    } else if (arg === '--write-baseline') {
+      const next = argv[i + 1];
+      if (next && !next.startsWith('-')) {
+        flags.writeBaseline = argv[++i];
+      } else {
+        flags.writeBaseline = '.patchguard-baseline.json';
+      }
+    } else if (arg.startsWith('--write-baseline=')) {
+      flags.writeBaseline = arg.slice('--write-baseline='.length);
+    } else if (arg === '--since' && i + 1 < argv.length) {
+      flags.since = argv[++i];
+    } else if (arg.startsWith('--since=')) {
+      flags.since = arg.slice('--since='.length);
+    } else if (arg === '--changed-only') {
+      flags.changedOnly = true;
     } else if (arg === '--no-color') {
       flags.noColor = true;
     } else if (arg === '--write') {
@@ -120,7 +149,21 @@ function main() {
   if (cmd === 'scan') {
     const { positionals, flags } = parseFlags(rest);
     const targets = positionals.length > 0 ? positionals : ['.'];
-    const report = scanPaths(targets);
+    const scanOpts = {};
+    if (flags.since) scanOpts.since = flags.since;
+    if (flags.changedOnly) scanOpts.changedOnly = true;
+    if (flags.baseline) scanOpts.baseline = loadBaseline(flags.baseline);
+
+    const report = scanPaths(targets, scanOpts);
+
+    if (flags.writeBaseline) {
+      const saved = writeBaseline(flags.writeBaseline, report);
+      process.stdout.write(
+        `PatchGuard wrote baseline (${saved.baseline.count} finding fingerprint(s)) to ${saved.absPath}\n`
+      );
+      process.exit(0);
+    }
+
     const color = !flags.noColor && !flags.out && Boolean(process.stdout.isTTY);
     const output = formatReport(report, flags.format, { color });
 
