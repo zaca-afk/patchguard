@@ -18,9 +18,6 @@ Zero-dependency security PR-guard for **Supabase + Next.js + Claude Code / MCP**
 # Scan current repository (zero npm signup needed)
 npx github:zaca-afk/patchguard scan .
 
-# Run against included vulnerable demo fixture (exits 1, verdict BLOCK)
-npm run scan:demo
-
 # Generate SARIF v2.1.0 for GitHub Code Scanning
 npx github:zaca-afk/patchguard scan . --format sarif --out patchguard.sarif
 
@@ -34,6 +31,8 @@ npx github:zaca-afk/patchguard fix .
 # Emit SQL migration + .gitignore patch
 npx github:zaca-afk/patchguard fix . --write
 ```
+
+After cloning this repo, run `npm run scan:demo` to see all 21 rules fire on the included vulnerable fixture.
 
 ## Score & Verdicts
 
@@ -115,11 +114,11 @@ jobs:
 | --- | --- | --- | --- |
 | 21-rule CLI, Action, SARIF, MCP | Included | Included | Included |
 | Deterministic SQL + `.gitignore` fixer | Included | Included | Included |
-| Hosted PR bot dashboard & history | — | Included (10 repos) | Included (12 mo) |
+| Hosted PR bot dashboard & history | — | Included (10 repos) | Included (annual) |
 | Telegram/Slack leak drift alerts | — | Included | Included |
 | Priority custom rule requests | — | — | Included |
 
-**Upgrade:** [PatchGuard Pro ($29/mo) & Founding Pass ($99/yr)](https://web.tribute.tg/s/1h7K) · [Pay via Telegram](https://t.me/tribute/app?startapp=s1h7K)
+**Upgrade:** [PatchGuard Pro ($29/mo) & Founding Pass ($99/yr) — Card via web](https://web.tribute.tg/s/1h7K) · [Card & Crypto via Telegram](https://t.me/tribute/app?startapp=s1h7K)
 
 ## Sponsor
 
