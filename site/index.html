@@ -3,8 +3,40 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PatchGuard v0.2.0 — Security PR-Guard for Supabase, Edge Functions, Next.js &amp; MCP</title>
-  <meta name="description" content="Zero-dependency CLI, GitHub Action, baseline CI gate, deterministic SQL fixer, stdio MCP server (5 tools), and live browser playground catching 25 Supabase, Edge Function, Next.js, and MCP security issues." />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <title>PatchGuard — Security PR-Guard for Supabase &amp; Next.js</title>
+  <meta name="description" content="Zero-dependency offline security PR-guard, GitHub Action, browser playground, and 5-tool MCP server for Supabase RLS, Edge Functions, and Next.js." />
+  <link rel="canonical" href="https://zaca-afk.github.io/patchguard/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./og-card.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="PatchGuard — Security PR-Guard for Supabase &amp; Next.js" />
+  <meta property="og:description" content="25 deterministic offline rules for Supabase RLS, Edge Functions, Next.js auth/webhooks, and MCP configs. Includes --baseline CI gate and live browser playground." />
+  <meta property="og:url" content="https://zaca-afk.github.io/patchguard/" />
+  <meta property="og:image" content="https://zaca-afk.github.io/patchguard/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="PatchGuard — Security PR-Guard for Supabase &amp; Next.js" />
+  <meta name="twitter:description" content="25 deterministic offline rules for Supabase RLS, Edge Functions, Next.js auth/webhooks, and MCP configs. Zero deps, 0 bytes uploaded." />
+  <meta name="twitter:image" content="https://zaca-afk.github.io/patchguard/og-card.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "PatchGuard",
+    "softwareVersion": "0.2.0",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Cross-platform (Node.js >= 20)",
+    "url": "https://zaca-afk.github.io/patchguard/",
+    "codeRepository": "https://github.com/zaca-afk/patchguard",
+    "license": "https://opensource.org/licenses/MIT",
+    "description": "Zero-dependency offline security PR-guard, deterministic SQL fixer, GitHub Action, and 5-tool stdio MCP server for Supabase RLS, Edge Functions, Next.js, and MCP configs.",
+    "offers": [
+      { "@type": "Offer", "name": "Open Source", "price": "0", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "Pro PR-Guard", "price": "29", "priceCurrency": "USD", "description": "Monthly subscription; $20.30 first month promo (as of December 2026)" },
+      { "@type": "Offer", "name": "Founding Pass", "price": "99", "priceCurrency": "USD", "description": "Annual subscription (as of December 2026)" }
+    ]
+  }
+  </script>
   <style>
     :root {
       --bg: #09090b;
@@ -270,6 +302,11 @@
       border-top: 1px solid var(--border); padding: 32px 0; color: var(--dim); font-size: 13px;
       display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between;
     }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; z-index: 99;
+      background: var(--text); color: var(--bg); padding: 8px 14px; border-radius: 6px; font-weight: 600;
+    }
+    .skip-link:focus { left: 12px; }
     @media (max-width: 900px) {
       .pg-grid { grid-template-columns: 1fr; }
       .pg-editor { border-right: 0; border-bottom: 1px solid var(--border); }
@@ -284,6 +321,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#top">Skip to content</a>
   <header>
     <div class="container nav">
       <a class="brand" href="#top">
@@ -350,7 +388,7 @@
               <label for="pg-path">file:</label>
               <input id="pg-path" class="pg-path" type="text" value="supabase/migrations/001_init.sql" />
             </div>
-            <textarea id="pg-code" class="pg-textarea" spellcheck="false"></textarea>
+            <textarea id="pg-code" class="pg-textarea" aria-label="Code snippet to scan" spellcheck="false"></textarea>
           </div>
           <div class="pg-results">
             <div class="pg-score-bar">
@@ -583,7 +621,7 @@
           <a class="btn btn-accent" href="https://web.tribute.tg/s/1h7K" target="_blank" rel="noopener noreferrer">Get Founding Pass ($99/yr)</a>
         </div>
       </div>
-      <p style="margin:18px 0 0;text-align:center;font-size:13px;color:var(--dim);">Paying with Crypto / TON or prefer Telegram checkout? Open directly in <a href="https://t.me/tribute/app?startapp=s1h7K" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">@tribute</a>.</p>
+      <p style="margin:18px 0 0;text-align:center;font-size:13px;color:var(--dim);">Prices verified as of December 2026. Paying with Crypto / TON or prefer Telegram checkout? Open directly in <a href="https://t.me/tribute/app?startapp=s1h7K" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">@tribute</a>.</p>
     </section>
 
     <section id="sponsor">
