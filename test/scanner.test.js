@@ -76,7 +76,7 @@ test('all 5 output formatters produce valid outputs including SARIF v2.1.0', () 
 
   const agentPrompt = formatReport(report, 'agent-prompt');
   assert.match(agentPrompt, /Fix the following/);
-  assert.match(agentPrompt, /npx patchguard scan \./);
+  assert.match(agentPrompt, /npx github:zaca-afk\/patchguard scan \./);
 });
 
 test('buildFixPlan produces SQL migration, .gitignore patch, and getUser preview diff', () => {

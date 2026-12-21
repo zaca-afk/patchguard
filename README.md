@@ -15,24 +15,24 @@ Zero-dependency security PR-guard for **Supabase + Next.js + Claude Code / MCP**
 ## Quickstart
 
 ```bash
-# Scan current repository
-npx patchguard scan .
+# Scan current repository (zero npm signup needed)
+npx github:zaca-afk/patchguard scan .
 
 # Run against included vulnerable demo fixture (exits 1, verdict BLOCK)
 npm run scan:demo
 
 # Generate SARIF v2.1.0 for GitHub Code Scanning
-npx patchguard scan . --format sarif --out patchguard.sarif
+npx github:zaca-afk/patchguard scan . --format sarif --out patchguard.sarif
 
 # Generate Markdown PR comment or agent remediation prompt
-npx patchguard scan . --format pr-comment --fail-on high
-npx patchguard scan . --format agent-prompt
+npx github:zaca-afk/patchguard scan . --format pr-comment --fail-on high
+npx github:zaca-afk/patchguard scan . --format agent-prompt
 
 # Preview deterministic fixes (dry-run)
-npx patchguard fix .
+npx github:zaca-afk/patchguard fix .
 
 # Emit SQL migration + .gitignore patch
-npx patchguard fix . --write
+npx github:zaca-afk/patchguard fix . --write
 ```
 
 ## Score & Verdicts
@@ -78,7 +78,7 @@ Add to `.mcp.json` (or your IDE MCP config):
   "mcpServers": {
     "patchguard": {
       "command": "npx",
-      "args": ["-y", "patchguard@0.1.0", "mcp"]
+      "args": ["-y", "github:zaca-afk/patchguard#v0.1.0", "mcp"]
     }
   }
 }

@@ -245,8 +245,8 @@
       </div>
       <div>
         <div class="cmd-box">
-          <span id="npx-cmd">npx patchguard scan .</span>
-          <button class="cmd-copy" type="button" data-copy="npx patchguard scan .">Copy</button>
+          <span id="npx-cmd">npx github:zaca-afk/patchguard scan .</span>
+          <button class="cmd-copy" type="button" data-copy="npx github:zaca-afk/patchguard scan .">Copy</button>
         </div>
       </div>
 
@@ -465,7 +465,7 @@
         '  "mcpServers": {',
         '    "patchguard": {',
         '      "command": "npx",',
-        '      "args": ["-y", "patchguard@0.1.0", "mcp"]',
+        '      "args": ["-y", "github:zaca-afk/patchguard#v0.1.0", "mcp"]',
         '    }',
         '  }',
         '}',
@@ -487,7 +487,7 @@
         '2. [CRITICAL] PG-NEXT-001 (CWE-287) — src/app/dashboard/page.tsx:5',
         '   Required fix: Replace supabase.auth.getSession() with supabase.auth.getUser().',
         '',
-        'After fixing, re-run: npx patchguard scan .',
+        'After fixing, re-run: npx github:zaca-afk/patchguard scan .',
       ].join('\n'),
     };
 

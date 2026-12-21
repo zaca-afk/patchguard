@@ -54,7 +54,7 @@ What it checks (21 rules):
 Outputs: terminal, JSON, SARIF v2.1.0, Markdown PR comment, and an agent remediation prompt. It also ships a dry-run SQL/.gitignore fixer (`patchguard fix .`) and a native stdio MCP server (`patchguard mcp`).
 
 Try it without installing:
-npx patchguard scan .
+npx github:zaca-afk/patchguard scan .
 
 Repo: https://github.com/zaca-afk/patchguard
 Zero network calls, zero telemetry. Feedback on false positives is welcome.
@@ -73,9 +73,9 @@ Quick highlights:
 - Ignores public anon JWTs (decodes payload offline, flags only service_role)
 - Cross-migration RLS tracking (no false positive when RLS is enabled in 002_rls.sql)
 - `patchguard fix .` previews deterministic SQL migrations + .gitignore updates (`--write` emits them)
-- Built-in stdio MCP server (`npx patchguard mcp`) with 4 tools for Claude Code / Cursor
+- Built-in stdio MCP server (`npx -y github:zaca-afk/patchguard#v0.1.0 mcp`) with 4 tools for Claude Code / Cursor
 
-Run: `npx patchguard scan .`
+Run: `npx github:zaca-afk/patchguard scan .`
 GitHub: https://github.com/zaca-afk/patchguard
 
 Would love to know which Supabase or Next.js footgun you want added as Rule #22.
@@ -83,7 +83,7 @@ Would love to know which Supabase or Next.js footgun you want added as Rule #22.
 
 ### C. X / Twitter 4-Tweet Thread
 
-1. `Shipped PatchGuard v0.1.0 — a zero-dependency security PR-guard for Supabase + Next.js + Claude Code repos. 21 deterministic rules. 0 network calls. Built-in MCP server. MIT. Try it: npx patchguard scan .`
+1. `Shipped PatchGuard v0.1.0 — a zero-dependency security PR-guard for Supabase + Next.js + Claude Code repos. 21 deterministic rules. 0 network calls. Built-in MCP server. MIT. Try it: npx github:zaca-afk/patchguard scan .`
 2. `Why another scanner? Generic linters scream about public Supabase anon keys and fail on split SQL migrations. PatchGuard decodes JWT payloads offline (flags service_role only) and tracks ENABLE ROW LEVEL SECURITY across every migration.`
 3. `It also audits what AI agents commit: getSession() in server routes, unverified webhooks, IDOR filters, user_metadata in RLS, hardcoded MCP env tokens, unpinned npx -y packages, and Bash(*) rules.`
 4. `Outputs: Terminal, JSON, SARIF v2.1.0, PR comment, and an agent-fix prompt to paste straight into Claude Code/Cursor. Plus dry-run SQL fix generation. Repo: https://github.com/zaca-afk/patchguard`
@@ -99,7 +99,7 @@ Would love to know which Supabase or Next.js footgun you want added as Rule #22.
 - **Блок 1 (проблема, цифры):** Почему обычные линтеры шумят на публичные `anon`-ключи и ломаются на разделённых миграциях (`001_init.sql` + `002_rls.sql`).
 - **Блок 2 (архитектура):** Pure ESM Node.js >=20, 0 зависимостей, офлайн Base64URL JWT-декодер, 5 форматов вывода (включая SARIF v2.1.0 и промпт для агента), встроенный stdio MCP (`2024-11-05`).
 - **Блок 3 (демо):** Вывод `npm run scan:demo` на уязвимом фикстурном проекте (`0/100 BLOCK`, 21 правило) и `clean-app` (`100/100 READY`, 0 ложных срабатываний).
-- **Блок 4 (ссылки):** GitHub + `npx patchguard scan .` + опрос, какие правила добавить под ваш стек.
+- **Блок 4 (ссылки):** GitHub + `npx github:zaca-afk/patchguard scan .` + опрос, какие правила добавить под ваш стек.
 - **Спонсорский / авторский блок (нативно в конце поста):** «Стабильный доступ к Claude Code, Cursor, Supabase и GitHub API без тормозов — мой бот **[@ALTUSHKA_VPN_BOT](https://t.me/ALTUSHKA_VPN_BOT)** в Telegram (быстрая выдача ключа).»
 
 ---

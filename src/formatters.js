@@ -178,7 +178,7 @@ export function formatAgentPrompt(report) {
     lines.push(`   Required fix: ${f.remediation}`);
   });
   lines.push('');
-  lines.push('After fixing, re-run: npx patchguard scan .');
+  lines.push('After fixing, re-run: npx github:zaca-afk/patchguard scan .');
   return lines.join('\n');
 }
 
