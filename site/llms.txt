@@ -5,7 +5,7 @@
 ## Core Links
 - Interactive Browser Playground (100% client-side, 0 bytes uploaded): https://zaca-afk.github.io/patchguard/#playground
 - GitHub Repository: https://github.com/zaca-afk/patchguard
-- Latest Release (v0.2.0): https://github.com/zaca-afk/patchguard/releases/tag/v0.2.0
+- Latest Release (v0.2.1): https://github.com/zaca-afk/patchguard/releases/tag/v0.2.1
 - Agent Skill (`skills.sh`): `npx skills add zaca-afk/patchguard`
 - README & 25-Rule Table: https://github.com/zaca-afk/patchguard/blob/main/README.md
 
@@ -14,7 +14,7 @@
 - Baseline legacy debt: `npx github:zaca-afk/patchguard scan . --write-baseline`
 - Gate PR diffs only: `npx github:zaca-afk/patchguard scan . --since origin/main --format pr-comment`
 - Preview deterministic SQL/.gitignore fixes: `npx github:zaca-afk/patchguard fix .`
-- Start stdio MCP server: `npx -y github:zaca-afk/patchguard#v0.2.0 mcp`
+- Start stdio MCP server: `npx -y github:zaca-afk/patchguard#v0.2.1 mcp`
 
 ## MCP Tools (JSON-RPC 2.0, protocolVersion 2024-11-05)
 - `scan_repository`: full 25-rule scan with optional category filter

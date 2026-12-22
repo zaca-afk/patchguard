@@ -7,8 +7,7 @@ import { formatReport } from '../src/formatters.js';
 import { RULE_CATALOG } from '../src/rules/index.js';
 import { startMcpServer } from '../src/mcpServer.js';
 import { loadBaseline, writeBaseline } from '../src/baseline.js';
-
-const VERSION = '0.2.0';
+import { VERSION } from '../src/version.js';
 
 function printHelp() {
   const lines = [

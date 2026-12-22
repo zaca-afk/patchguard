@@ -1,3 +1,4 @@
+export { VERSION } from './version.js';
 export { scanRepository, scanPaths, computeSummary } from './scanner.js';
 export { buildFixPlan, applyFixPlan, formatFixPlan } from './fixer.js';
 export { formatReport, formatTerminal, formatJson, formatSarif, formatPrComment, formatAgentPrompt } from './formatters.js';

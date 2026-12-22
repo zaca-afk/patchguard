@@ -5,16 +5,67 @@ on:
     branches: [main]
   pull_request:
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
       - run: npm test
       - run: npm run scan:self
+
+  action-e2e:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run PatchGuard Action on clean fixture
+        id: clean
+        uses: ./
+        with:
+          path: 'test/fixtures/clean-app'
+          format: 'pr-comment'
+          fail-on: 'medium'
+          sarif-file: 'clean.sarif'
+          write-summary: 'true'
+
+      - name: Verify clean fixture outputs
+        shell: bash
+        env:
+          SCORE: ${{ steps.clean.outputs.score }}
+          VERDICT: ${{ steps.clean.outputs.verdict }}
+          CRITICAL: ${{ steps.clean.outputs.critical-count }}
+          REPORT_FILE: ${{ steps.clean.outputs.report-file }}
+        run: |
+          test "$SCORE" = "100"
+          test "$VERDICT" = "READY"
+          test "$CRITICAL" = "0"
+          test -s "$REPORT_FILE"
+          test -s clean.sarif
+
+      - name: Run PatchGuard Action on vulnerable fixture
+        id: vuln
+        uses: ./
+        with:
+          path: 'test/fixtures/vulnerable-app'
+          format: 'pr-comment'
+          fail-on: 'none'
+          sarif-file: 'vuln.sarif'
+          write-summary: 'false'
+
+      - name: Verify vulnerable fixture outputs
+        shell: bash
+        env:
+          SCORE: ${{ steps.vuln.outputs.score }}
+          VERDICT: ${{ steps.vuln.outputs.verdict }}
+          CRITICAL: ${{ steps.vuln.outputs.critical-count }}
+          REPORT_FILE: ${{ steps.vuln.outputs.report-file }}
+        run: |
+          test "$SCORE" = "0"
+          test "$VERDICT" = "BLOCK"
+          test "$CRITICAL" = "13"
+          test -s "$REPORT_FILE"
+          test -s vuln.sarif

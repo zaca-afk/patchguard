@@ -1,6 +1,7 @@
 // Zero-dependency stdio JSON-RPC 2.0 MCP server (protocolVersion: 2024-11-05).
 import { scanRepository } from './scanner.js';
 import { buildFixPlan } from './fixer.js';
+import { VERSION } from './version.js';
 
 const PROTOCOL_VERSION = '2024-11-05';
 
@@ -142,7 +143,7 @@ function handleRequest(msg) {
         },
         serverInfo: {
           name: 'patchguard',
-          version: '0.2.0',
+          version: VERSION,
         },
       });
       return;

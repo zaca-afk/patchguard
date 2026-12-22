@@ -1,5 +1,12 @@
 # PatchGuard
 
+[![CI](https://github.com/zaca-afk/patchguard/actions/workflows/ci.yml/badge.svg)](https://github.com/zaca-afk/patchguard/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-a78bfa.svg)](LICENSE)
+[![Rules](https://img.shields.io/badge/rules-25-34d399.svg)](#all-25-rules)
+[![Dependencies](https://img.shields.io/badge/dependencies-0-34d399.svg)](package.json)
+[![Playground](https://img.shields.io/badge/playground-live-a78bfa.svg)](https://zaca-afk.github.io/patchguard/#playground)
+[![skills.sh](https://img.shields.io/badge/skills.sh-patchguard--security-18181b.svg)](https://skills.sh/zaca-afk/patchguard)
+
 Zero-dependency security PR-guard for **Supabase + Edge Functions + Next.js + Claude Code / MCP** repositories.
 
 **[Interactive Browser Playground & Docs](https://zaca-afk.github.io/patchguard/)** · **[GitHub Repository](https://github.com/zaca-afk/patchguard)**
@@ -84,7 +91,7 @@ Add to `.mcp.json` (also ships `glama.json`, `smithery.yaml`, `server.json`, and
   "mcpServers": {
     "patchguard": {
       "command": "npx",
-      "args": ["-y", "github:zaca-afk/patchguard#v0.2.0", "mcp"]
+      "args": ["-y", "github:zaca-afk/patchguard#v0.2.1", "mcp"]
     }
   }
 }
@@ -99,6 +106,8 @@ Tools exposed over JSON-RPC 2.0 (`protocolVersion: "2024-11-05"`):
 
 ## GitHub Action
 
+Runs in a single pass with zero shell interpolation (`env:` -> `bin/action-entrypoint.mjs`) and automatically appends a Markdown summary to `GITHUB_STEP_SUMMARY` (`write-summary: 'true'`). Supports `since` for PR-diff scoping alongside `baseline` and `sarif-file`.
+
 ```yaml
 name: PatchGuard
 on: [pull_request]
@@ -107,14 +116,18 @@ jobs:
   security:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: zaca-afk/patchguard@v0.2.0
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: zaca-afk/patchguard@v0
         with:
           path: '.'
           format: 'pr-comment'
           fail-on: 'high'
+          since: 'origin/main'
           baseline: '.patchguard-baseline.json'
           sarif-file: 'patchguard.sarif'
+          write-summary: 'true'
 ```
 
 ## Free vs Pro

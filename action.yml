@@ -1,5 +1,5 @@
 name: 'PatchGuard Security PR-Guard'
-description: 'Zero-dependency security scanner for Supabase RLS, Next.js auth/webhooks, secrets, and MCP configs.'
+description: 'Offline zero-dep security PR-guard for Supabase RLS, Edge Functions, Next.js auth/webhooks, secrets & MCP configs.'
 branding:
   icon: 'shield'
   color: 'purple'
@@ -18,13 +18,21 @@ inputs:
     required: false
     default: 'critical'
   sarif-file:
-    description: 'Optional SARIF output file path to write alongside primary output'
+    description: 'Optional SARIF v2.1.0 output file path to write alongside primary output'
     required: false
     default: ''
   baseline:
     description: 'Optional path to .patchguard-baseline.json to suppress accepted legacy debt'
     required: false
     default: ''
+  since:
+    description: 'Optional git ref to restrict findings to changed files while preserving SQL context'
+    required: false
+    default: ''
+  write-summary:
+    description: 'Append Markdown report to GITHUB_STEP_SUMMARY (true | false)'
+    required: false
+    default: 'true'
 
 outputs:
   score:
@@ -44,33 +52,20 @@ runs:
   using: 'composite'
   steps:
     - name: Setup Node.js 24
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
         node-version: '24'
 
     - name: Run PatchGuard scan
       id: run
       shell: bash
-      run: |
-        REPORT_FILE="${RUNNER_TEMP}/patchguard-report.out"
-        JSON_FILE="${RUNNER_TEMP}/patchguard-summary.json"
-        BASELINE_ARGS=""
-        if [ -n "${{ inputs.baseline }}" ]; then
-          BASELINE_ARGS="--baseline ${{ inputs.baseline }}"
-        fi
-        set +e
-        node "${{ github.action_path }}/bin/patchguard.js" scan "${{ inputs.path }}" --format json --fail-on none $BASELINE_ARGS --out "$JSON_FILE"
-        node "${{ github.action_path }}/bin/patchguard.js" scan "${{ inputs.path }}" --format "${{ inputs.format }}" --fail-on "${{ inputs.fail-on }}" $BASELINE_ARGS --out "$REPORT_FILE"
-        SCAN_EXIT=$?
-        if [ -n "${{ inputs.sarif-file }}" ]; then
-          node "${{ github.action_path }}/bin/patchguard.js" scan "${{ inputs.path }}" --format sarif --fail-on none $BASELINE_ARGS --out "${{ inputs.sarif-file }}"
-        fi
-        SCORE=$(node -e "const r = require('$JSON_FILE'); console.log(r.summary.score);")
-        VERDICT=$(node -e "const r = require('$JSON_FILE'); console.log(r.summary.verdict);")
-        CRITICAL=$(node -e "const r = require('$JSON_FILE'); console.log(r.summary.critical);")
-        echo "score=${SCORE}" >> "$GITHUB_OUTPUT"
-        echo "verdict=${VERDICT}" >> "$GITHUB_OUTPUT"
-        echo "critical_count=${CRITICAL}" >> "$GITHUB_OUTPUT"
-        echo "report_file=${REPORT_FILE}" >> "$GITHUB_OUTPUT"
-        cat "$REPORT_FILE"
-        exit $SCAN_EXIT
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_SARIF_FILE: ${{ inputs.sarif-file }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_SINCE: ${{ inputs.since }}
+        INPUT_WRITE_SUMMARY: ${{ inputs.write-summary }}
+      run: node "$ACTION_PATH/bin/action-entrypoint.mjs"

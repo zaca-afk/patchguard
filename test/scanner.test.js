@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
+  VERSION,
   scanRepository,
   scanPaths,
   buildFixPlan,
@@ -46,6 +49,9 @@ test('self-scan of src, bin, docs, and MCP manifests returns 0 findings and scor
   const targets = [
     path.join(ROOT, 'src'),
     path.join(ROOT, 'bin'),
+    path.join(ROOT, 'action.yml'),
+    path.join(ROOT, 'SECURITY.md'),
+    path.join(ROOT, 'CHANGELOG.md'),
     path.join(ROOT, 'README.md'),
     path.join(ROOT, 'site', 'index.html'),
     path.join(ROOT, 'glama.json'),
@@ -82,7 +88,7 @@ test('all 5 output formatters produce valid outputs including SARIF v2.1.0 with 
   const report = scanRepository(VULN_DIR);
 
   const terminal = formatReport(report, 'terminal', { color: false });
-  assert.match(terminal, /PatchGuard v0\.2\.0/);
+  assert.match(terminal, new RegExp(`PatchGuard v${VERSION.replace(/\./g, '\\.')}`));
   assert.match(terminal, /BLOCK/);
 
   const jsonOut = JSON.parse(formatReport(report, 'json'));
@@ -117,7 +123,7 @@ test('buildFixPlan emits (select auth.uid()) SQL migration, .gitignore patch, an
   assert.match(plan.previewDiffs[0].after, /getUser\(\)/);
 });
 
-test('MCP stdio server v0.2.0 exposes 5 tools including check_edge_functions over JSON-RPC 2.0', async () => {
+test('MCP stdio server exposes 5 tools including check_edge_functions over JSON-RPC 2.0', async () => {
   const child = spawn(process.execPath, [BIN_PATH, 'mcp'], {
     stdio: ['pipe', 'pipe', 'pipe'],
   });
@@ -150,7 +156,7 @@ test('MCP stdio server v0.2.0 exposes 5 tools including check_edge_functions ove
     params: {
       protocolVersion: '2024-11-05',
       capabilities: {},
-      clientInfo: { name: 'test-client', version: '0.2.0' },
+      clientInfo: { name: 'test-client', version: VERSION },
     },
   });
   send({ jsonrpc: '2.0', method: 'notifications/initialized' });
@@ -195,7 +201,7 @@ test('MCP stdio server v0.2.0 exposes 5 tools including check_edge_functions ove
   const initRes = responses.find((r) => r.id === 1);
   assert.equal(initRes.result.protocolVersion, '2024-11-05');
   assert.equal(initRes.result.serverInfo.name, 'patchguard');
-  assert.equal(initRes.result.serverInfo.version, '0.2.0');
+  assert.equal(initRes.result.serverInfo.version, VERSION);
 
   const listRes = responses.find((r) => r.id === 2);
   const toolNames = listRes.result.tools.map((t) => t.name).sort();
@@ -218,4 +224,87 @@ test('MCP stdio server v0.2.0 exposes 5 tools including check_edge_functions ove
 
   const fixCall = responses.find((r) => r.id === 5);
   assert.match(fixCall.result.content[0].text, /ALTER TABLE public\.orders ENABLE ROW LEVEL SECURITY;/);
+});
+
+test('version consistency and verbatim SPDX MIT license', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const serverJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'server.json'), 'utf8'));
+  const smithery = fs.readFileSync(path.join(ROOT, 'smithery.yaml'), 'utf8');
+  const license = fs.readFileSync(path.join(ROOT, 'LICENSE'), 'utf8');
+
+  assert.equal(pkg.version, VERSION);
+  assert.equal(serverJson.version, VERSION);
+  assert.equal(serverJson.packages[0].identifier, `github:zaca-afk/patchguard#v${VERSION}`);
+  assert.match(smithery, new RegExp(`#v${VERSION.replace(/\./g, '\\.')}`));
+  assert.match(license, /AUTHORS OR COPYRIGHT HOLDERS BE LIABLE/);
+  assert.doesNotMatch(license, /IN NO EVENT SHALL THE SOFTWARE BE LIABLE/);
+});
+
+test('action-entrypoint.mjs writes GITHUB_OUTPUT, SARIF, and GITHUB_STEP_SUMMARY', () => {
+  const entrypoint = path.join(ROOT, 'bin', 'action-entrypoint.mjs');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'patchguard-action-test-'));
+
+  try {
+    const cleanOut = path.join(tmpDir, 'clean.out');
+    const cleanSum = path.join(tmpDir, 'clean.summary.md');
+    const cleanSarif = path.join(tmpDir, 'clean.sarif');
+    const cleanRes = spawnSync(process.execPath, [entrypoint], {
+      env: {
+        ...process.env,
+        RUNNER_TEMP: tmpDir,
+        GITHUB_OUTPUT: cleanOut,
+        GITHUB_STEP_SUMMARY: cleanSum,
+        INPUT_PATH: CLEAN_DIR,
+        INPUT_FORMAT: 'pr-comment',
+        INPUT_FAIL_ON: 'medium',
+        INPUT_SARIF_FILE: cleanSarif,
+        INPUT_BASELINE: '',
+        INPUT_SINCE: '',
+        INPUT_WRITE_SUMMARY: 'true',
+      },
+      encoding: 'utf8',
+    });
+
+    assert.equal(cleanRes.status, 0, cleanRes.stderr);
+    const cleanOutputTxt = fs.readFileSync(cleanOut, 'utf8');
+    assert.match(cleanOutputTxt, /^score=100$/m);
+    assert.match(cleanOutputTxt, /^verdict=READY$/m);
+    assert.match(cleanOutputTxt, /^critical_count=0$/m);
+    assert.match(fs.readFileSync(cleanSum, 'utf8'), /READY/);
+    const cleanSarifObj = JSON.parse(fs.readFileSync(cleanSarif, 'utf8'));
+    assert.equal(cleanSarifObj.version, '2.1.0');
+    assert.equal(cleanSarifObj.runs[0].results.length, 0);
+
+    const vulnOut = path.join(tmpDir, 'vuln.out');
+    const vulnSum = path.join(tmpDir, 'vuln.summary.md');
+    const vulnSarif = path.join(tmpDir, 'vuln.sarif');
+    const vulnRes = spawnSync(process.execPath, [entrypoint], {
+      env: {
+        ...process.env,
+        RUNNER_TEMP: tmpDir,
+        GITHUB_OUTPUT: vulnOut,
+        GITHUB_STEP_SUMMARY: vulnSum,
+        INPUT_PATH: VULN_DIR,
+        INPUT_FORMAT: 'pr-comment',
+        INPUT_FAIL_ON: 'critical',
+        INPUT_SARIF_FILE: vulnSarif,
+        INPUT_BASELINE: '',
+        INPUT_SINCE: '',
+        INPUT_WRITE_SUMMARY: 'true',
+      },
+      encoding: 'utf8',
+    });
+
+    assert.equal(vulnRes.status, 1, vulnRes.stderr);
+    const vulnOutputTxt = fs.readFileSync(vulnOut, 'utf8');
+    assert.match(vulnOutputTxt, /^score=0$/m);
+    assert.match(vulnOutputTxt, /^verdict=BLOCK$/m);
+    assert.match(vulnOutputTxt, /^critical_count=13$/m);
+    assert.match(fs.readFileSync(vulnSum, 'utf8'), /BLOCKED/);
+    const vulnSarifObj = JSON.parse(fs.readFileSync(vulnSarif, 'utf8'));
+    assert.equal(vulnSarifObj.runs[0].tool.driver.rules.length, 25);
+    assert.ok(vulnSarifObj.runs[0].results.length >= 25);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });

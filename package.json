@@ -1,6 +1,6 @@
 {
   "name": "patchguard",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Zero-dependency security PR-guard for Supabase RLS, Edge Functions, Next.js, and Claude Code/MCP repos: 25 deterministic rules, baseline mode, git diff scanning, deterministic fixes, GitHub Action, and stdio MCP server.",
   "type": "module",
   "license": "MIT",
@@ -21,9 +21,12 @@
   "files": [
     "bin/",
     "src/",
+    "skills/",
     "action.yml",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "SECURITY.md",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=20.0.0"

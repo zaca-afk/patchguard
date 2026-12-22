@@ -4,3 +4,4 @@ node_modules/
 *.tgz
 assets/patchguard-avatar*.png
 .tmp-baseline*.json
+LAUNCH_KIT.md

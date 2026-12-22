@@ -3,6 +3,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { runAllRules, RULE_CATALOG } from './rules/index.js';
 import { filterByBaseline } from './baseline.js';
+import { VERSION } from './version.js';
 
 const SKIP_DIRS = new Set([
   'node_modules',
@@ -256,7 +257,7 @@ export function scanPaths(targets, options = {}) {
 
   return {
     tool: 'patchguard',
-    version: '0.2.0',
+    version: VERSION,
     targets: resolvedTargets.map((t) => toPosix(t)),
     baseRoot: toPosix(baseRoot),
     durationMs: Date.now() - startMs,
