@@ -38,4 +38,5 @@ Tools: `scan_repository`, `check_supabase_rls`, `check_edge_functions`, `check_s
 
 ## Docs & Playground
 - Interactive browser playground: https://zaca-afk.github.io/patchguard/#playground
+- GitHub Marketplace Action: https://github.com/marketplace/actions/patchguard-security-pr-guard
 - Repository: https://github.com/zaca-afk/patchguard

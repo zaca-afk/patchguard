@@ -5,6 +5,7 @@
 ## Core Links
 - Interactive Browser Playground (100% client-side, 0 bytes uploaded): https://zaca-afk.github.io/patchguard/#playground
 - GitHub Repository: https://github.com/zaca-afk/patchguard
+- GitHub Marketplace Action: https://github.com/marketplace/actions/patchguard-security-pr-guard
 - Latest Release (v0.2.1): https://github.com/zaca-afk/patchguard/releases/tag/v0.2.1
 - Agent Skill (`skills.sh`): `npx skills add zaca-afk/patchguard`
 - README & 25-Rule Table: https://github.com/zaca-afk/patchguard/blob/main/README.md

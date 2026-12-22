@@ -46,7 +46,7 @@
       --border-hi: #3f3f46;
       --text: #fafafa;
       --muted: #a1a1aa;
-      --dim: #71717a;
+      --dim: #92929c;
       --accent: #a78bfa;
       --accent-bg: rgba(167, 139, 250, 0.12);
       --green: #34d399;
@@ -349,6 +349,7 @@
       <div class="cta-row">
         <a class="btn btn-primary" href="#playground">Try live playground</a>
         <a class="btn btn-accent" href="https://github.com/zaca-afk/patchguard">Star on GitHub</a>
+        <a class="btn" href="https://github.com/marketplace/actions/patchguard-security-pr-guard" target="_blank" rel="noopener noreferrer">GitHub Marketplace</a>
       </div>
       <div>
         <div class="cmd-box">
@@ -503,13 +504,13 @@
         <p class="sec-desc">Run locally in milliseconds with zero telemetry, gate only new regressions via <code>--baseline</code>, upload SARIF v2.1.0, or paste an exact remediation prompt back into Claude Code or Cursor.</p>
       </div>
       <div class="console">
-        <div class="tabs" role="tablist">
-          <button class="tab active" type="button" data-tab="terminal">Terminal</button>
-          <button class="tab" type="button" data-tab="pr">PR Comment</button>
-          <button class="tab" type="button" data-tab="mcp">MCP Setup</button>
-          <button class="tab" type="button" data-tab="prompt">Agent Prompt</button>
+        <div class="tabs" role="tablist" aria-label="PatchGuard output formats">
+          <button class="tab active" type="button" role="tab" aria-selected="true" aria-controls="tab-content" data-tab="terminal">Terminal</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="tab-content" data-tab="pr">PR Comment</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="tab-content" data-tab="mcp">MCP Setup</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="tab-content" data-tab="prompt">Agent Prompt</button>
         </div>
-        <pre class="preview" id="tab-content"></pre>
+        <pre class="preview" id="tab-content" role="tabpanel" aria-label="Selected output preview"></pre>
       </div>
     </section>
 
@@ -669,7 +670,7 @@
 
   <footer class="container">
     <span>PatchGuard v0.2.1 · MIT Licensed · Zero dependencies</span>
-    <span><a href="https://github.com/zaca-afk/patchguard">GitHub</a> · <a href="https://skills.sh/zaca-afk/patchguard" target="_blank" rel="noopener noreferrer">skills.sh</a> · <a href="https://web.tribute.tg/s/1h7K" target="_blank" rel="noopener noreferrer">Pro Checkout (Tribute)</a> · <a href="https://t.me/ALTUSHKA_VPN_BOT" target="_blank" rel="noopener noreferrer">@ALTUSHKA_VPN_BOT</a></span>
+    <span><a href="https://github.com/zaca-afk/patchguard">GitHub</a> · <a href="https://github.com/marketplace/actions/patchguard-security-pr-guard" target="_blank" rel="noopener noreferrer">Marketplace</a> · <a href="https://skills.sh/zaca-afk/patchguard" target="_blank" rel="noopener noreferrer">skills.sh</a> · <a href="https://web.tribute.tg/s/1h7K" target="_blank" rel="noopener noreferrer">Pro Checkout (Tribute)</a> · <a href="https://t.me/ALTUSHKA_VPN_BOT" target="_blank" rel="noopener noreferrer">@ALTUSHKA_VPN_BOT</a></span>
   </footer>
 
   <script>
@@ -745,8 +746,12 @@
 
     document.querySelectorAll('.tab').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
         btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
         showTab(btn.dataset.tab);
       });
     });

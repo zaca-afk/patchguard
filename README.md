@@ -1,6 +1,7 @@
 # PatchGuard
 
 [![CI](https://github.com/zaca-afk/patchguard/actions/workflows/ci.yml/badge.svg)](https://github.com/zaca-afk/patchguard/actions/workflows/ci.yml)
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-PatchGuard%20Action-a78bfa?logo=github)](https://github.com/marketplace/actions/patchguard-security-pr-guard)
 [![License: MIT](https://img.shields.io/badge/License-MIT-a78bfa.svg)](LICENSE)
 [![Rules](https://img.shields.io/badge/rules-25-34d399.svg)](#all-25-rules)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-34d399.svg)](package.json)
@@ -9,7 +10,7 @@
 
 Zero-dependency security PR-guard for **Supabase + Edge Functions + Next.js + Claude Code / MCP** repositories.
 
-**[Interactive Browser Playground & Docs](https://zaca-afk.github.io/patchguard/)** · **[GitHub Repository](https://github.com/zaca-afk/patchguard)**
+**[Interactive Browser Playground & Docs](https://zaca-afk.github.io/patchguard/)** · **[GitHub Marketplace Action](https://github.com/marketplace/actions/patchguard-security-pr-guard)** · **[GitHub Repository](https://github.com/zaca-afk/patchguard)**
 
 > **Sponsor:** Need fast, low-latency access to Claude Code, Supabase, GitHub & AI APIs? Try **[@ALTUSHKA_VPN_BOT](https://t.me/ALTUSHKA_VPN_BOT)** in Telegram.
 
@@ -106,7 +107,7 @@ Tools exposed over JSON-RPC 2.0 (`protocolVersion: "2024-11-05"`):
 
 ## GitHub Action
 
-Runs in a single pass with zero shell interpolation (`env:` -> `bin/action-entrypoint.mjs`) and automatically appends a Markdown summary to `GITHUB_STEP_SUMMARY` (`write-summary: 'true'`). Supports `since` for PR-diff scoping alongside `baseline` and `sarif-file`.
+Published on **[GitHub Marketplace](https://github.com/marketplace/actions/patchguard-security-pr-guard)**. Runs in a single pass with zero shell interpolation (`env:` -> `bin/action-entrypoint.mjs`) and automatically appends a Markdown summary to `GITHUB_STEP_SUMMARY` (`write-summary: 'true'`). Supports `since` for PR-diff scoping alongside `baseline` and `sarif-file`.
 
 ```yaml
 name: PatchGuard
