@@ -106,7 +106,7 @@ test('all 5 output formatters produce valid outputs including SARIF v2.1.0 with 
 
   const agentPrompt = formatReport(report, 'agent-prompt');
   assert.match(agentPrompt, /Fix the following/);
-  assert.match(agentPrompt, /npx github:zaca-afk\/patchguard scan \./);
+  assert.match(agentPrompt, /npx patchguard scan \./);
 });
 
 test('buildFixPlan emits (select auth.uid()) SQL migration, .gitignore patch, and getUser preview diff', () => {
@@ -234,8 +234,9 @@ test('version consistency and verbatim SPDX MIT license', () => {
 
   assert.equal(pkg.version, VERSION);
   assert.equal(serverJson.version, VERSION);
-  assert.equal(serverJson.packages[0].identifier, `github:zaca-afk/patchguard#v${VERSION}`);
-  assert.match(smithery, new RegExp(`#v${VERSION.replace(/\./g, '\\.')}`));
+  assert.equal(serverJson.packages[0].identifier, 'patchguard');
+  assert.equal(serverJson.packages[0].version, VERSION);
+  assert.match(smithery, new RegExp(`patchguard@${VERSION.replace(/\./g, '\\.')}`));
   assert.match(license, /AUTHORS OR COPYRIGHT HOLDERS BE LIABLE/);
   assert.doesNotMatch(license, /IN NO EVENT SHALL THE SOFTWARE BE LIABLE/);
 });

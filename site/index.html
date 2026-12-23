@@ -23,7 +23,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "PatchGuard",
-    "softwareVersion": "0.2.2",
+    "softwareVersion": "0.2.3",
     "applicationCategory": "SecurityApplication",
     "operatingSystem": "Cross-platform (Node.js >= 20)",
     "url": "https://zaca-afk.github.io/patchguard/",
@@ -341,7 +341,7 @@
 
   <main id="top" class="container">
     <section class="hero" style="border-top:0;">
-      <div class="pill"><span class="dot"></span> v0.2.2 · MIT · Zero deps · Offline · Baseline CI Gate</div>
+      <div class="pill"><span class="dot"></span> v0.2.3 · MIT · Zero deps · Offline · Baseline CI Gate</div>
       <h1>Catch AI-shipped Supabase &amp; Next.js holes before merge.</h1>
       <p class="subtitle">
         25 deterministic rules spanning cross-migration SQL RLS, Edge Functions, offline JWT <code>service_role</code> decoding, Next.js auth/webhooks, and MCP configs — with <code>--baseline</code> CI lock-in, git-diff PR scanning, and a native stdio MCP server.
@@ -353,8 +353,8 @@
       </div>
       <div>
         <div class="cmd-box">
-          <span id="npx-cmd">npx github:zaca-afk/patchguard scan .</span>
-          <button class="cmd-copy" type="button" data-copy="npx github:zaca-afk/patchguard scan .">Copy</button>
+          <span id="npx-cmd">npx patchguard scan .</span>
+          <button class="cmd-copy" type="button" data-copy="npx patchguard scan .">Copy</button>
         </div>
       </div>
 
@@ -443,7 +443,7 @@
           <thead>
             <tr>
               <th>Capability</th>
-              <th>PatchGuard v0.2.2</th>
+              <th>PatchGuard v0.2.3</th>
               <th>Supabase DB Advisor (splinter)</th>
               <th>Cloud OAuth Scanners ($19–$49/mo)</th>
               <th>Generic SAST</th>
@@ -654,7 +654,7 @@
         </details>
         <details>
           <summary>How do I adopt PatchGuard on a legacy repo without fixing 40 old warnings today?</summary>
-          <p>Run <code>npx github:zaca-afk/patchguard scan . --write-baseline</code> once to snapshot accepted debt into <code>.patchguard-baseline.json</code>, then gate PRs with <code>--baseline .patchguard-baseline.json</code> (or <code>--since origin/main</code>). Only new regressions fail CI.</p>
+          <p>Run <code>npx patchguard scan . --write-baseline</code> once to snapshot accepted debt into <code>.patchguard-baseline.json</code>, then gate PRs with <code>--baseline .patchguard-baseline.json</code> (or <code>--since origin/main</code>). Only new regressions fail CI.</p>
         </details>
         <details>
           <summary>Will it scream about my public Supabase anon key or split migrations?</summary>
@@ -669,14 +669,14 @@
   </main>
 
   <footer class="container">
-    <span>PatchGuard v0.2.2 · MIT Licensed · Zero dependencies</span>
-    <span><a href="https://github.com/zaca-afk/patchguard">GitHub</a> · <a href="https://github.com/marketplace/actions/patchguard-security-pr-guard" target="_blank" rel="noopener noreferrer">Marketplace</a> · <a href="https://skills.sh/zaca-afk/patchguard" target="_blank" rel="noopener noreferrer">skills.sh</a> · <a href="https://web.tribute.tg/s/1h7K" target="_blank" rel="noopener noreferrer">Pro Checkout (Tribute)</a> · <a href="https://t.me/ALTUSHKA_VPN_BOT" target="_blank" rel="noopener noreferrer">@ALTUSHKA_VPN_BOT</a></span>
+    <span>PatchGuard v0.2.3 · MIT Licensed · Zero dependencies</span>
+    <span><a href="https://github.com/zaca-afk/patchguard">GitHub</a> · <a href="https://www.npmjs.com/package/patchguard" target="_blank" rel="noopener noreferrer">npm</a> · <a href="https://github.com/marketplace/actions/patchguard-security-pr-guard" target="_blank" rel="noopener noreferrer">Marketplace</a> · <a href="https://skills.sh/zaca-afk/patchguard" target="_blank" rel="noopener noreferrer">skills.sh</a> · <a href="https://web.tribute.tg/s/1h7K" target="_blank" rel="noopener noreferrer">Pro Checkout (Tribute)</a> · <a href="https://t.me/ALTUSHKA_VPN_BOT" target="_blank" rel="noopener noreferrer">@ALTUSHKA_VPN_BOT</a></span>
   </footer>
 
   <script>
     const PREVIEWS = {
       terminal: [
-        'PatchGuard v0.2.2  Score: 0/100   BLOCK ',
+        'PatchGuard v0.2.3  Score: 0/100   BLOCK ',
         'Scanned 13 file(s) in 29ms | Critical: 13  High: 17  Medium: 3  Total: 33',
         '',
         'CRITICAL PG-EDGE-001 (CWE-306) supabase/functions/admin-wipe/index.ts:6',
@@ -712,7 +712,7 @@
         '  "mcpServers": {',
         '    "patchguard": {',
         '      "command": "npx",',
-        '      "args": ["-y", "github:zaca-afk/patchguard#v0.2.2", "mcp"]',
+        '      "args": ["-y", "patchguard@0.2.3", "mcp"]',
         '    }',
         '  }',
         '}',
@@ -734,7 +734,7 @@
         '2. [CRITICAL] PG-SQL-009 (CWE-89) — supabase/migrations/001_vulnerable.sql:54',
         '   Required fix: Add REVOKE ALL ON FUNCTION public.exec_sql(...) FROM PUBLIC, anon, authenticated.',
         '',
-        'After fixing, re-run: npx github:zaca-afk/patchguard scan .',
+        'After fixing, re-run: npx patchguard scan .',
       ].join('\n'),
     };
 
@@ -986,7 +986,7 @@
       if (r.findings.length === 0) {
         const ok = document.createElement('div');
         ok.className = 'finding';
-        ok.innerHTML = '<div class="finding-msg" style="color:var(--green);">No issues found — READY to ship.</div><div class="finding-fix">Run the full 25-rule cross-migration engine locally with: npx github:zaca-afk/patchguard scan .</div>';
+        ok.innerHTML = '<div class="finding-msg" style="color:var(--green);">No issues found — READY to ship.</div><div class="finding-fix">Run the full 25-rule cross-migration engine locally with: npx patchguard scan .</div>';
         pgList.appendChild(ok);
       } else {
         for (const item of r.findings) {

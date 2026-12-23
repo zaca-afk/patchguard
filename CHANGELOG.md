@@ -2,6 +2,18 @@
 
 All notable changes to PatchGuard are documented in this file.
 
+## [0.2.3] - 2026-12-24
+
+### Added & Changed
+- Published official `patchguard` package to the npm registry (`https://www.npmjs.com/package/patchguard`) and switched primary CLI/MCP docs, `server.json`, `smithery.yaml`, `formatAgentPrompt`, and landing page snippets to `npx patchguard` / `patchguard@0.2.3` (GitHub source remains an optional fallback).
+- Normalized `package.json` `bin` entry from `"./bin/patchguard.js"` to `"bin/patchguard.js"` so `npm publish` emits zero auto-correction warnings.
+- Updated `site/index.html` and `README.md` with npm version badge and links, and refreshed `site/og-card.png`.
+
+### Security (skills.sh Snyk Audit Hardening)
+- Resolved **`W007` (HIGH)**: added explicit Credential & Secret Handling redaction guardrails in `skills/patchguard-security/SKILL.md` forbidding printing/quoting raw secrets, `.env` values, API keys, or raw JWT strings into model context, PR comments, or commits.
+- Resolved **`W012` (MEDIUM)**: switched skill commands from `github:` URLs to pinned npm package version `npx --yes patchguard@0.2.3`.
+- Resolved **`W013` (MEDIUM)**: marked MCP config as optional and user-initiated only, explicitly forbidding automatic creation or modification of `.mcp.json` or agent configs without explicit user request.
+
 ## [0.2.2] - 2026-12-24
 
 ### Fixed

@@ -1,6 +1,7 @@
 # PatchGuard
 
 [![CI](https://github.com/zaca-afk/patchguard/actions/workflows/ci.yml/badge.svg)](https://github.com/zaca-afk/patchguard/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/patchguard?color=34d399)](https://www.npmjs.com/package/patchguard)
 [![GitHub Marketplace](https://img.shields.io/badge/Marketplace-PatchGuard%20Action-a78bfa?logo=github)](https://github.com/marketplace/actions/patchguard-security-pr-guard)
 [![License: MIT](https://img.shields.io/badge/License-MIT-a78bfa.svg)](LICENSE)
 [![Rules](https://img.shields.io/badge/rules-25-34d399.svg)](#all-25-rules)
@@ -10,7 +11,7 @@
 
 Zero-dependency security PR-guard for **Supabase + Edge Functions + Next.js + Claude Code / MCP** repositories.
 
-**[Interactive Browser Playground & Docs](https://zaca-afk.github.io/patchguard/)** · **[GitHub Marketplace Action](https://github.com/marketplace/actions/patchguard-security-pr-guard)** · **[GitHub Repository](https://github.com/zaca-afk/patchguard)**
+**[Interactive Browser Playground & Docs](https://zaca-afk.github.io/patchguard/)** · **[npm Package](https://www.npmjs.com/package/patchguard)** · **[GitHub Marketplace Action](https://github.com/marketplace/actions/patchguard-security-pr-guard)** · **[GitHub Repository](https://github.com/zaca-afk/patchguard)**
 
 > **Sponsor:** Need fast, low-latency access to Claude Code, Supabase, GitHub & AI APIs? Try **[@ALTUSHKA_VPN_BOT](https://t.me/ALTUSHKA_VPN_BOT)** in Telegram.
 
@@ -24,23 +25,23 @@ Zero-dependency security PR-guard for **Supabase + Edge Functions + Next.js + Cl
 ## Quickstart
 
 ```bash
-# Scan current repository (zero npm signup needed)
-npx github:zaca-afk/patchguard scan .
+# Scan current repository via npm (GitHub fallback: npx github:zaca-afk/patchguard scan .)
+npx patchguard scan .
 
 # Snapshot legacy debt once, then fail CI only on NEW findings
-npx github:zaca-afk/patchguard scan . --write-baseline
-npx github:zaca-afk/patchguard scan . --baseline .patchguard-baseline.json --fail-on high
+npx patchguard scan . --write-baseline
+npx patchguard scan . --baseline .patchguard-baseline.json --fail-on high
 
 # Scan only files changed on your PR branch (preserves cross-migration SQL context)
-npx github:zaca-afk/patchguard scan . --since origin/main --format pr-comment
+npx patchguard scan . --since origin/main --format pr-comment
 
 # Generate SARIF v2.1.0 or agent remediation prompt
-npx github:zaca-afk/patchguard scan . --format sarif --out patchguard.sarif
-npx github:zaca-afk/patchguard scan . --format agent-prompt
+npx patchguard scan . --format sarif --out patchguard.sarif
+npx patchguard scan . --format agent-prompt
 
 # Preview or emit deterministic SQL / .gitignore fixes
-npx github:zaca-afk/patchguard fix .
-npx github:zaca-afk/patchguard fix . --write
+npx patchguard fix .
+npx patchguard fix . --write
 ```
 
 After cloning this repo, run `npm run scan:demo` to see all **25** rules fire on the included vulnerable fixture.
@@ -92,7 +93,7 @@ Add to `.mcp.json` (also ships `glama.json`, `smithery.yaml`, `server.json`, and
   "mcpServers": {
     "patchguard": {
       "command": "npx",
-      "args": ["-y", "github:zaca-afk/patchguard#v0.2.2", "mcp"]
+      "args": ["-y", "patchguard@0.2.3", "mcp"]
     }
   }
 }
