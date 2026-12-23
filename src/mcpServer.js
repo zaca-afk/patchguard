@@ -114,9 +114,38 @@ function handleToolCall(name, args = {}) {
   if (name === 'generate_rls_fix_sql') {
     const report = scanRepository(target, { categories: ['supabase-sql'] });
     const plan = buildFixPlan(report, target);
-    const sqlText = plan.sqlMigration
-      ? plan.sqlMigration.content
-      : '-- No deterministic SQL fixes required (all SQL checks passed).';
+    const automatedRuleIds = new Set(['PG-SQL-001', 'PG-SQL-002', 'PG-SQL-004', 'PG-SQL-007']);
+    const manualFindings = (report.findings || []).filter((f) => !automatedRuleIds.has(f.ruleId));
+
+    const formatManualBlock = (header, items) => {
+      const lines = [header];
+      for (const f of items) {
+        lines.push(
+          `-- [${f.severity}] ${f.ruleId} (${f.file}:${f.line}): ${f.title} — Fix: ${f.remediation}`
+        );
+      }
+      return lines.join('\n');
+    };
+
+    let sqlText;
+    if (plan.sqlMigration) {
+      sqlText = plan.sqlMigration.content;
+      if (manualFindings.length > 0) {
+        sqlText +=
+          '\n\n' +
+          formatManualBlock(
+            `-- Manual SQL findings requiring review (${manualFindings.length} finding(s) without automated DDL):`,
+            manualFindings
+          );
+      }
+    } else if (report.findings && report.findings.length > 0) {
+      sqlText = formatManualBlock(
+        `-- PatchGuard found ${report.findings.length} SQL finding(s) that require manual remediation (no automated DDL migration generated):`,
+        report.findings
+      );
+    } else {
+      sqlText = '-- No deterministic SQL fixes required (all SQL checks passed).';
+    }
     return {
       content: [{ type: 'text', text: sqlText }],
       isError: false,

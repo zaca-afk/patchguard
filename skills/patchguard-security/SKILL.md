@@ -1,11 +1,11 @@
 ---
 name: patchguard-security
-description: Run deterministic offline security checks on Supabase SQL migrations (RLS, initPlan, dynamic SQL), Edge Functions, Next.js App/Pages Router auth/webhooks/IDOR, secrets (offline JWT service_role decode), and MCP JSON configs using PatchGuard v0.2.1.
+description: Run deterministic offline security checks on Supabase SQL migrations (RLS, initPlan, dynamic SQL), Edge Functions, Next.js App/Pages Router auth/webhooks/IDOR, secrets (offline JWT service_role decode), and MCP JSON configs using PatchGuard v0.2.2.
 ---
 
 # PatchGuard Security Skill
 
-Use PatchGuard (`v0.2.1`, MIT, zero runtime dependencies, 100% offline) to audit and remediate Supabase + Next.js + MCP repositories before committing or merging a PR.
+Use PatchGuard (`v0.2.2`, MIT, zero runtime dependencies, 100% offline) to audit and remediate Supabase + Next.js + MCP repositories before committing or merging a PR.
 
 ## Quick Commands
 - Full scan (25 deterministic rules):
@@ -28,7 +28,7 @@ Use PatchGuard (`v0.2.1`, MIT, zero runtime dependencies, 100% offline) to audit
   "mcpServers": {
     "patchguard": {
       "command": "npx",
-      "args": ["-y", "github:zaca-afk/patchguard#v0.2.1", "mcp"]
+      "args": ["-y", "github:zaca-afk/patchguard#v0.2.2", "mcp"]
     }
   }
 }

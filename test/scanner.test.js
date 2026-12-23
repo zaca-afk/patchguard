@@ -308,3 +308,92 @@ test('action-entrypoint.mjs writes GITHUB_OUTPUT, SARIF, and GITHUB_STEP_SUMMARY
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('MCP generate_rls_fix_sql reports unresolved manual SQL findings (PG-SQL-003) instead of false pass', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'patchguard-mcp-manual-sql-'));
+  const migDir = path.join(tmpDir, 'supabase', 'migrations');
+  fs.mkdirSync(migDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(migDir, '001_meta.sql'),
+    [
+      'CREATE TABLE public.notes (',
+      '  id uuid PRIMARY KEY,',
+      '  user_id uuid NOT NULL',
+      ');',
+      'ALTER TABLE public.notes ENABLE ROW LEVEL SECURITY;',
+      'CREATE POLICY "notes_admin" ON public.notes',
+      '  FOR DELETE TO authenticated',
+      "  USING (((select auth.jwt()) -> 'user_metadata' ->> 'role') = 'admin');",
+      '',
+    ].join('\n'),
+    'utf8'
+  );
+
+  try {
+    const child = spawn(process.execPath, [BIN_PATH, 'mcp'], {
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    const responses = [];
+    let stderr = '';
+    let buf = '';
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
+    child.stdout.on('data', (chunk) => {
+      buf += chunk;
+      let idx;
+      while ((idx = buf.indexOf('\n')) !== -1) {
+        const line = buf.slice(0, idx).trim();
+        buf = buf.slice(idx + 1);
+        if (line) responses.push(JSON.parse(line));
+      }
+    });
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk;
+    });
+
+    child.stdin.write(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2024-11-05',
+          capabilities: {},
+          clientInfo: { name: 'test-client', version: VERSION },
+        },
+      }) + '\n'
+    );
+    child.stdin.write(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'tools/call',
+        params: { name: 'generate_rls_fix_sql', arguments: { path: tmpDir } },
+      }) + '\n'
+    );
+
+    await new Promise((resolve) => {
+      const timer = setInterval(() => {
+        if (responses.length >= 2) {
+          clearInterval(timer);
+          child.stdin.end();
+          resolve();
+        }
+      }, 25);
+      setTimeout(() => {
+        clearInterval(timer);
+        child.kill();
+        resolve();
+      }, 5000);
+    });
+
+    assert.equal(stderr, '', `Unexpected stderr from MCP server: ${stderr}`);
+    assert.equal(responses.length, 2, `Expected 2 JSON-RPC responses, got ${responses.length}`);
+    const sqlText = responses.find((r) => r.id === 2).result.content[0].text;
+    assert.match(sqlText, /PG-SQL-003/);
+    assert.match(sqlText, /manual remediation/i);
+    assert.doesNotMatch(sqlText, /all SQL checks passed/i);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

@@ -3,7 +3,7 @@
   "name": "io.github.zaca-afk/patchguard",
   "title": "PatchGuard",
   "description": "Zero-dependency offline security PR-guard for Supabase RLS, Edge Functions, Next.js auth/webhooks, secrets, and MCP configs (25 rules, 5 MCP tools).",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "repository": {
     "url": "https://github.com/zaca-afk/patchguard",
     "source": "github"
@@ -12,7 +12,7 @@
   "packages": [
     {
       "registryType": "npm",
-      "identifier": "github:zaca-afk/patchguard#v0.2.1",
+      "identifier": "github:zaca-afk/patchguard#v0.2.2",
       "transport": {
         "type": "stdio"
       },

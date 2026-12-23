@@ -92,7 +92,7 @@ Add to `.mcp.json` (also ships `glama.json`, `smithery.yaml`, `server.json`, and
   "mcpServers": {
     "patchguard": {
       "command": "npx",
-      "args": ["-y", "github:zaca-afk/patchguard#v0.2.1", "mcp"]
+      "args": ["-y", "github:zaca-afk/patchguard#v0.2.2", "mcp"]
     }
   }
 }

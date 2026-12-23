@@ -7,5 +7,5 @@ startCommand:
   commandFunction: |
     () => ({
       command: "npx",
-      args: ["-y", "github:zaca-afk/patchguard#v0.2.1", "mcp"]
+      args: ["-y", "github:zaca-afk/patchguard#v0.2.2", "mcp"]
     })

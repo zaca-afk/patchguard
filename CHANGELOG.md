@@ -2,6 +2,17 @@
 
 All notable changes to PatchGuard are documented in this file.
 
+## [0.2.2] - 2026-12-24
+
+### Fixed
+- Fixed MCP `generate_rls_fix_sql` tool (`src/mcpServer.js`) so it reports unresolved manual SQL findings (such as `PG-SQL-003`, `PG-SQL-005`, `PG-SQL-006`, `PG-SQL-008`, `PG-SQL-009`) as commented manual-remediation guidance instead of falsely returning `all SQL checks passed` when no automated DDL migration is generated. Also appends manual SQL findings below generated DDL migrations when both are present.
+- Added regression test verifying `generate_rls_fix_sql` surfaces `PG-SQL-003` manual remediation guidance.
+
+### Polish & Distribution
+- Published composite Action to GitHub Marketplace (`PatchGuard Security PR-Guard`).
+- Achieved Lighthouse `100 / 100 / 100 / 100` (Accessibility, Best Practices, SEO, Agentic Browsing) on both mobile and desktop (`site/index.html` WCAG AA contrast and ARIA tablist/tabpanel fixes).
+- Synced `server.json`, `smithery.yaml`, `skills/patchguard-security/SKILL.md`, `README.md`, `site/index.html`, `site/llms.txt`, `site/sitemap.xml`, and `site/og-card.png` to `v0.2.2`.
+
 ## [0.2.1] - 2026-12-22
 
 ### Security & Reliability
