@@ -8,10 +8,11 @@
 [![Dependencies](https://img.shields.io/badge/dependencies-0-34d399.svg)](package.json)
 [![Playground](https://img.shields.io/badge/playground-live-a78bfa.svg)](https://zaca-afk.github.io/patchguard/#playground)
 [![skills.sh](https://img.shields.io/badge/skills.sh-patchguard--security-18181b.svg)](https://skills.sh/zaca-afk/patchguard)
+[![PatchGuard MCP server](https://glama.ai/mcp/servers/zaca-afk/patchguard/badges/score.svg)](https://glama.ai/mcp/servers/zaca-afk/patchguard)
 
 Zero-dependency security PR-guard for **Supabase + Edge Functions + Next.js + Claude Code / MCP** repositories.
 
-**[Interactive Browser Playground & Docs](https://zaca-afk.github.io/patchguard/)** · **[npm Package](https://www.npmjs.com/package/patchguard)** · **[GitHub Marketplace Action](https://github.com/marketplace/actions/patchguard-security-pr-guard)** · **[GitHub Repository](https://github.com/zaca-afk/patchguard)**
+**[Interactive Browser Playground & Docs](https://zaca-afk.github.io/patchguard/)** · **[npm Package](https://www.npmjs.com/package/patchguard)** · **[Glama MCP](https://glama.ai/mcp/servers/zaca-afk/patchguard)** · **[GitHub Marketplace Action](https://github.com/marketplace/actions/patchguard-security-pr-guard)** · **[GitHub Repository](https://github.com/zaca-afk/patchguard)**
 
 > **Sponsor:** Need fast, low-latency access to Claude Code, Supabase, GitHub & AI APIs? Try **[@ALTUSHKA_VPN_BOT](https://t.me/ALTUSHKA_VPN_BOT)** in Telegram.
 
@@ -105,6 +106,12 @@ Tools exposed over JSON-RPC 2.0 (`protocolVersion: "2024-11-05"`):
 - `check_edge_functions` — Supabase Edge Functions + `config.toml` audit
 - `check_secrets_and_mcp` — secrets, JWTs, `.env`, and MCP JSON configs
 - `generate_rls_fix_sql` — dry-run deterministic SQL remediation migration
+
+### Try it on Glama
+
+Browse PatchGuard's 5 MCP tools, check its quality score, or test it online with [MCP Inspector](https://glama.ai/mcp/inspector) on the [Glama MCP server listing](https://glama.ai/mcp/servers/zaca-afk/patchguard).
+
+[![PatchGuard MCP server](https://glama.ai/mcp/servers/zaca-afk/patchguard/badges/card.svg)](https://glama.ai/mcp/servers/zaca-afk/patchguard)
 
 ## GitHub Action
 

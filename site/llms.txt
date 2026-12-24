@@ -8,6 +8,7 @@
 - npm Package: https://www.npmjs.com/package/patchguard
 - GitHub Marketplace Action: https://github.com/marketplace/actions/patchguard-security-pr-guard
 - Official MCP Registry ID: `io.github.zaca-afk/patchguard`
+- Glama MCP Directory: https://glama.ai/mcp/servers/zaca-afk/patchguard
 - Latest Release (v0.2.4): https://github.com/zaca-afk/patchguard/releases/tag/v0.2.4
 - Agent Skill (`skills.sh`): `npx skills add zaca-afk/patchguard`
 - README & 25-Rule Table: https://github.com/zaca-afk/patchguard/blob/main/README.md
