@@ -1,9 +1,9 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.zaca-afk/patchguard",
   "title": "PatchGuard",
-  "description": "Zero-dependency offline security PR-guard for Supabase RLS, Edge Functions, Next.js auth/webhooks, secrets, and MCP configs (25 rules, 5 MCP tools).",
-  "version": "0.2.3",
+  "description": "Offline security scanner for Supabase RLS, Edge Functions, Next.js auth, secrets & MCP configs.",
+  "version": "0.2.4",
   "repository": {
     "url": "https://github.com/zaca-afk/patchguard",
     "source": "github"
@@ -12,8 +12,10 @@
   "packages": [
     {
       "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "patchguard",
-      "version": "0.2.3",
+      "version": "0.2.4",
+      "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
       },

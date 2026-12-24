@@ -7,5 +7,5 @@ startCommand:
   commandFunction: |
     () => ({
       command: "npx",
-      args: ["-y", "patchguard@0.2.3", "mcp"]
+      args: ["-y", "patchguard@0.2.4", "mcp"]
     })

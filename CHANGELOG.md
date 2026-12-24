@@ -2,6 +2,16 @@
 
 All notable changes to PatchGuard are documented in this file.
 
+## [0.2.4] - 2026-12-25
+
+### Added & Changed
+- Added `"mcpName": "io.github.zaca-afk/patchguard"` to `package.json` and upgraded `server.json` to schema `2025-12-11` (`description` <= 100 chars, `registryBaseUrl`, `runtimeHint`) for Official MCP Registry publishing (`registry.modelcontextprotocol.io`).
+- Synced `src/version.js`, `smithery.yaml`, `README.md`, `site/index.html`, `site/llms.txt`, `site/og-card.png`, and `test/scanner.test.js` to `v0.2.4`.
+
+### Security (`skills.sh` Snyk Audit Hardening)
+- Removed `--yes` / `-y` auto-install flags and removed the `github:` runtime execution fallback URL from `skills/patchguard-security/SKILL.md` to resolve Snyk `E004` / `E005` triggers.
+- Explicitly documented that `--write` and `--write-baseline` file-writing flags must only be run when explicitly requested by the user.
+
 ## [0.2.3] - 2026-12-24
 
 ### Added & Changed

@@ -233,7 +233,9 @@ test('version consistency and verbatim SPDX MIT license', () => {
   const license = fs.readFileSync(path.join(ROOT, 'LICENSE'), 'utf8');
 
   assert.equal(pkg.version, VERSION);
+  assert.equal(pkg.mcpName, 'io.github.zaca-afk/patchguard');
   assert.equal(serverJson.version, VERSION);
+  assert.ok(serverJson.description.length <= 100, `server.json description too long: ${serverJson.description.length}`);
   assert.equal(serverJson.packages[0].identifier, 'patchguard');
   assert.equal(serverJson.packages[0].version, VERSION);
   assert.match(smithery, new RegExp(`patchguard@${VERSION.replace(/\./g, '\\.')}`));

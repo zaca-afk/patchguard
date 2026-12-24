@@ -1,6 +1,7 @@
 {
   "name": "patchguard",
-  "version": "0.2.3",
+  "version": "0.2.4",
+  "mcpName": "io.github.zaca-afk/patchguard",
   "description": "Zero-dependency security PR-guard for Supabase RLS, Edge Functions, Next.js, and Claude Code/MCP repos: 25 deterministic rules, baseline mode, git diff scanning, deterministic fixes, GitHub Action, and stdio MCP server.",
   "type": "module",
   "license": "MIT",

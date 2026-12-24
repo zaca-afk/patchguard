@@ -86,14 +86,14 @@ After cloning this repo, run `npm run scan:demo` to see all **25** rules fire on
 
 ## MCP Server Setup (Claude Code / Cursor / Antigravity)
 
-Add to `.mcp.json` (also ships `glama.json`, `smithery.yaml`, `server.json`, and an agent skill installable via `npx skills add zaca-afk/patchguard`):
+Add to `.mcp.json` (Official MCP Registry ID: `io.github.zaca-afk/patchguard`; also ships `glama.json`, `smithery.yaml`, `server.json`, and an agent skill installable via `npx skills add zaca-afk/patchguard`):
 
 ```json
 {
   "mcpServers": {
     "patchguard": {
       "command": "npx",
-      "args": ["-y", "patchguard@0.2.3", "mcp"]
+      "args": ["-y", "patchguard@0.2.4", "mcp"]
     }
   }
 }
