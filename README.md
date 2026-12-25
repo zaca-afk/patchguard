@@ -1,5 +1,7 @@
 # PatchGuard
 
+**[English](README.md)** · [Русский](README.ru.md)
+
 [![CI](https://github.com/zaca-afk/patchguard/actions/workflows/ci.yml/badge.svg)](https://github.com/zaca-afk/patchguard/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/patchguard?color=34d399)](https://www.npmjs.com/package/patchguard)
 [![GitHub Marketplace](https://img.shields.io/badge/Marketplace-PatchGuard%20Action-a78bfa?logo=github)](https://github.com/marketplace/actions/patchguard-security-pr-guard)
@@ -87,7 +89,7 @@ After cloning this repo, run `npm run scan:demo` to see all **25** rules fire on
 
 ## MCP Server Setup (Claude Code / Cursor / Antigravity)
 
-Add to `.mcp.json` (Official MCP Registry ID: `io.github.zaca-afk/patchguard`; also ships `glama.json`, `smithery.yaml`, `server.json`, and an agent skill installable via `npx skills add zaca-afk/patchguard`):
+Add to `.mcp.json` (Official MCP Registry ID: `io.github.zaca-afk/patchguard`; also ships `glama.json`, `server.json`, and an agent skill installable via `npx skills add zaca-afk/patchguard`):
 
 ```json
 {

@@ -53,6 +53,7 @@ test('self-scan of src, bin, docs, and MCP manifests returns 0 findings and scor
     path.join(ROOT, 'SECURITY.md'),
     path.join(ROOT, 'CHANGELOG.md'),
     path.join(ROOT, 'README.md'),
+    path.join(ROOT, 'README.ru.md'),
     path.join(ROOT, 'site', 'index.html'),
     path.join(ROOT, 'glama.json'),
     path.join(ROOT, 'smithery.yaml'),

@@ -93,6 +93,19 @@
     }
     .nav-links { display: flex; align-items: center; gap: 20px; font-size: 13.5px; color: var(--muted); }
     .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .lang-switch {
+      display: inline-flex; align-items: center; padding: 2px;
+      background: var(--surface-2); border: 1px solid var(--border-hi); border-radius: 8px;
+    }
+    .lang-btn {
+      background: transparent; border: 0; color: var(--muted);
+      font-family: var(--mono); font-size: 12px; font-weight: 600;
+      padding: 4px 8px; border-radius: 6px; cursor: pointer; line-height: 1.2;
+      transition: background .15s ease, color .15s ease;
+    }
+    .lang-btn:hover { color: var(--text); }
+    .lang-btn.active { background: var(--text); color: var(--bg); }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       padding: 9px 15px; border-radius: 8px; font-size: 13.5px; font-weight: 560;
@@ -318,75 +331,84 @@
       .sponsor-card { flex-direction: column; text-align: center; }
       .nav-links { display: none; }
     }
+    @media (max-width: 480px) {
+      .nav-actions .btn { padding: 7px 11px; font-size: 12.5px; }
+    }
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#top">Skip to content</a>
+  <a class="skip-link" href="#top" data-i18n="skip">Skip to content</a>
   <header>
     <div class="container nav">
       <a class="brand" href="#top">
         <span class="brand-mark">PG</span>
         <span>PatchGuard</span>
       </a>
-      <nav class="nav-links">
-        <a href="#playground">Playground</a>
-        <a href="#why">Why</a>
-        <a href="#rules">25 Rules</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#faq">FAQ</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#playground" data-i18n="nav_pg">Playground</a>
+        <a href="#why" data-i18n="nav_why">Why</a>
+        <a href="#rules" data-i18n="nav_rules">25 Rules</a>
+        <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
+        <a href="#faq" data-i18n="nav_faq">FAQ</a>
       </nav>
-      <a class="btn" href="#pricing">Get Started</a>
+      <div class="nav-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="ru" aria-pressed="false">RU</button>
+        </div>
+        <a class="btn" href="#pricing" data-i18n="nav_cta">Get Started</a>
+      </div>
     </div>
   </header>
 
   <main id="top" class="container">
     <section class="hero" style="border-top:0;">
-      <div class="pill"><span class="dot"></span> v0.2.4 · MIT · Zero deps · Offline · Baseline CI Gate</div>
-      <h1>Catch AI-shipped Supabase &amp; Next.js holes before merge.</h1>
-      <p class="subtitle">
+      <div class="pill"><span class="dot"></span> <span data-i18n="hero_pill">v0.2.4 · MIT · Zero deps · Offline · Baseline CI Gate</span></div>
+      <h1 data-i18n="hero_h1">Catch AI-shipped Supabase &amp; Next.js holes before merge.</h1>
+      <p class="subtitle" data-i18n-html="hero_sub">
         25 deterministic rules spanning cross-migration SQL RLS, Edge Functions, offline JWT <code>service_role</code> decoding, Next.js auth/webhooks, and MCP configs — with <code>--baseline</code> CI lock-in, git-diff PR scanning, and a native stdio MCP server.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="#playground">Try live playground</a>
-        <a class="btn btn-accent" href="https://github.com/zaca-afk/patchguard">Star on GitHub</a>
+        <a class="btn btn-primary" href="#playground" data-i18n="cta_pg">Try live playground</a>
+        <a class="btn btn-accent" href="https://github.com/zaca-afk/patchguard" data-i18n="cta_gh">Star on GitHub</a>
         <a class="btn" href="https://github.com/marketplace/actions/patchguard-security-pr-guard" target="_blank" rel="noopener noreferrer">GitHub Marketplace</a>
       </div>
       <div>
         <div class="cmd-box">
           <span id="npx-cmd">npx patchguard scan .</span>
-          <button class="cmd-copy" type="button" data-copy="npx patchguard scan .">Copy</button>
+          <button class="cmd-copy" type="button" data-copy="npx patchguard scan ." data-i18n="btn_copy">Copy</button>
         </div>
       </div>
 
       <div class="stats">
-        <div class="stat"><div class="stat-num">25</div><div class="stat-lbl">Deterministic Rules</div></div>
-        <div class="stat"><div class="stat-num">0</div><div class="stat-lbl">npm Dependencies</div></div>
-        <div class="stat"><div class="stat-num">5</div><div class="stat-lbl">Built-in MCP Tools</div></div>
-        <div class="stat"><div class="stat-num">5</div><div class="stat-lbl">CI / Agent Formats</div></div>
+        <div class="stat"><div class="stat-num">25</div><div class="stat-lbl" data-i18n="stat_1">Deterministic Rules</div></div>
+        <div class="stat"><div class="stat-num">0</div><div class="stat-lbl" data-i18n="stat_2">npm Dependencies</div></div>
+        <div class="stat"><div class="stat-num">5</div><div class="stat-lbl" data-i18n="stat_3">Built-in MCP Tools</div></div>
+        <div class="stat"><div class="stat-num">5</div><div class="stat-lbl" data-i18n="stat_4">CI / Agent Formats</div></div>
       </div>
     </section>
 
     <section id="playground">
       <div class="sec-head">
-        <div class="eyebrow">Live Browser Playground</div>
-        <h2>Paste SQL, Edge Function, Next.js, or MCP config — test instantly.</h2>
-        <p class="sec-desc">Zero install needed on mobile or desktop. Runs deterministic rules directly in your browser tab.</p>
+        <div class="eyebrow" data-i18n="pg_eye">Live Browser Playground</div>
+        <h2 data-i18n="pg_h2">Paste SQL, Edge Function, Next.js, or MCP config — test instantly.</h2>
+        <p class="sec-desc" data-i18n="pg_desc">Zero install needed on mobile or desktop. Runs deterministic rules directly in your browser tab.</p>
       </div>
       <div class="pg-shell">
         <div class="pg-toolbar">
           <div class="pg-presets" id="pg-presets">
-            <button class="pg-btn active" type="button" data-preset="sql">1. Open SQL</button>
-            <button class="pg-btn" type="button" data-preset="edge">2. Edge Function</button>
-            <button class="pg-btn" type="button" data-preset="next">3. Next.js + IDOR</button>
-            <button class="pg-btn" type="button" data-preset="mcp">4. Leaky .mcp.json</button>
-            <button class="pg-btn" type="button" data-preset="clean">5. Clean (100/100)</button>
+            <button class="pg-btn active" type="button" data-preset="sql" data-i18n="pre_sql">1. Open SQL</button>
+            <button class="pg-btn" type="button" data-preset="edge" data-i18n="pre_edge">2. Edge Function</button>
+            <button class="pg-btn" type="button" data-preset="next" data-i18n="pre_next">3. Next.js + IDOR</button>
+            <button class="pg-btn" type="button" data-preset="mcp" data-i18n="pre_mcp">4. Leaky .mcp.json</button>
+            <button class="pg-btn" type="button" data-preset="clean" data-i18n="pre_clean">5. Clean (100/100)</button>
           </div>
-          <span class="pg-badge">100% Client-Side · 0 bytes uploaded</span>
+          <span class="pg-badge" data-i18n="pg_badge">100% Client-Side · 0 bytes uploaded</span>
         </div>
         <div class="pg-grid">
           <div class="pg-editor">
             <div class="pg-path-row">
-              <label for="pg-path">file:</label>
+              <label for="pg-path" data-i18n="pg_file">file:</label>
               <input id="pg-path" class="pg-path" type="text" value="supabase/migrations/001_init.sql" />
             </div>
             <textarea id="pg-code" class="pg-textarea" aria-label="Code snippet to scan" spellcheck="false"></textarea>
@@ -401,8 +423,8 @@
             </div>
             <div class="pg-list" id="pg-list"></div>
             <div class="pg-actions">
-              <button class="btn btn-sm btn-primary" type="button" id="pg-copy-prompt">Copy Claude Code Fix Prompt</button>
-              <button class="btn btn-sm" type="button" id="pg-toggle-sql">Preview SQL Fix</button>
+              <button class="btn btn-sm btn-primary" type="button" id="pg-copy-prompt" data-i18n="pg_copy_prompt">Copy Claude Code Fix Prompt</button>
+              <button class="btn btn-sm" type="button" id="pg-toggle-sql" data-i18n="pg_toggle_sql">Preview SQL Fix</button>
             </div>
           </div>
         </div>
@@ -412,85 +434,85 @@
 
     <section id="why">
       <div class="sec-head">
-        <div class="eyebrow">Why Teams Add PatchGuard</div>
-        <h2>Real 2025–2026 exposure data from AI-built Supabase &amp; Next.js apps.</h2>
-        <p class="sec-desc">Generic linters miss split SQL migrations and scream about intentional public <code>anon</code> keys. PatchGuard checks the exact failure modes auditors keep finding.</p>
+        <div class="eyebrow" data-i18n="why_eye">Why Teams Add PatchGuard</div>
+        <h2 data-i18n="why_h2">Real 2025–2026 exposure data from AI-built Supabase &amp; Next.js apps.</h2>
+        <p class="sec-desc" data-i18n-html="why_desc">Generic linters miss split SQL migrations and scream about intentional public <code>anon</code> keys. PatchGuard checks the exact failure modes auditors keep finding.</p>
       </div>
       <div class="ev-grid">
         <div class="ev-card">
           <div class="ev-num">47%</div>
-          <div class="ev-lbl">Open Supabase tables</div>
-          <div class="ev-src">No RLS blocking anonymous SELECT (N=100 deployed AI apps, vibecheck, Sep 2026)</div>
+          <div class="ev-lbl" data-i18n="ev1_lbl">Open Supabase tables</div>
+          <div class="ev-src" data-i18n="ev1_src">No RLS blocking anonymous SELECT (N=100 deployed AI apps, vibecheck, Sep 2026)</div>
         </div>
         <div class="ev-card">
           <div class="ev-num">58%</div>
-          <div class="ev-lbl">Unauth API / Server Actions</div>
-          <div class="ev-src">Frontend-only auth guards (N=100 deployed AI apps, vibecheck, Sep 2026)</div>
+          <div class="ev-lbl" data-i18n="ev2_lbl">Unauth API / Server Actions</div>
+          <div class="ev-src" data-i18n="ev2_src">Frontend-only auth guards (N=100 deployed AI apps, vibecheck, Sep 2026)</div>
         </div>
         <div class="ev-card">
           <div class="ev-num">27%</div>
-          <div class="ev-lbl">Public service_role Edge Functions</div>
-          <div class="ev-src">verify_jwt = false without auth checks (N=200 repos, T. Ferdous, Oct 2026)</div>
+          <div class="ev-lbl" data-i18n="ev3_lbl">Public service_role Edge Functions</div>
+          <div class="ev-src" data-i18n="ev3_src">verify_jwt = false without auth checks (N=200 repos, T. Ferdous, Oct 2026)</div>
         </div>
         <div class="ev-card">
           <div class="ev-num">12%</div>
-          <div class="ev-lbl">service_role key in client bundle</div>
-          <div class="ev-src">Full RLS bypass in browser JS (median 41s to discovery, Sep 2026)</div>
+          <div class="ev-lbl" data-i18n="ev4_lbl">service_role key in client bundle</div>
+          <div class="ev-src" data-i18n="ev4_src">Full RLS bypass in browser JS (median 41s to discovery, Sep 2026)</div>
         </div>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Capability</th>
+              <th data-i18n="th_cap">Capability</th>
               <th>PatchGuard v0.2.4</th>
               <th>Supabase DB Advisor (splinter)</th>
-              <th>Cloud OAuth Scanners ($19–$49/mo)</th>
-              <th>Generic SAST</th>
+              <th data-i18n="th_cloud">Cloud OAuth Scanners ($19–$49/mo)</th>
+              <th data-i18n="th_sast">Generic SAST</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Offline, zero-upload PR scanning</td>
-              <td class="yes">Yes (0 deps)</td>
-              <td class="no">Requires live DB</td>
-              <td class="no">Requires OAuth / cloud upload</td>
-              <td>Partial (heavy runtime)</td>
+              <td data-i18n="td_r1">Offline, zero-upload PR scanning</td>
+              <td class="yes" data-i18n="td_r1_pg">Yes (0 deps)</td>
+              <td class="no" data-i18n="td_r1_sb">Requires live DB</td>
+              <td class="no" data-i18n="td_r1_cl">Requires OAuth / cloud upload</td>
+              <td data-i18n="td_r1_sa">Partial (heavy runtime)</td>
             </tr>
             <tr>
-              <td>Cross-migration RLS + <code>(select auth.uid())</code></td>
-              <td class="yes">Yes (PG-SQL-001..009)</td>
-              <td>Live DB only</td>
-              <td>Often single-file</td>
-              <td class="no">No</td>
+              <td data-i18n-html="td_r2">Cross-migration RLS + <code>(select auth.uid())</code></td>
+              <td class="yes" data-i18n="td_r2_pg">Yes (PG-SQL-001..009)</td>
+              <td data-i18n="td_r2_sb">Live DB only</td>
+              <td data-i18n="td_r2_cl">Often single-file</td>
+              <td class="no" data-i18n="td_no">No</td>
             </tr>
             <tr>
-              <td>Edge Functions + <code>config.toml</code> check</td>
-              <td class="yes">Yes (PG-EDGE-001)</td>
-              <td class="no">No</td>
-              <td>Partial</td>
-              <td class="no">No</td>
+              <td data-i18n-html="td_r3">Edge Functions + <code>config.toml</code> check</td>
+              <td class="yes" data-i18n="td_r3_pg">Yes (PG-EDGE-001)</td>
+              <td class="no" data-i18n="td_no">No</td>
+              <td data-i18n="td_part">Partial</td>
+              <td class="no" data-i18n="td_no">No</td>
             </tr>
             <tr>
-              <td>Offline JWT decode (ignores <code>anon</code>)</td>
-              <td class="yes">Yes (PG-SEC-001)</td>
-              <td class="no">No</td>
-              <td>Varies</td>
-              <td class="no">False positives</td>
+              <td data-i18n-html="td_r4">Offline JWT decode (ignores <code>anon</code>)</td>
+              <td class="yes" data-i18n="td_r4_pg">Yes (PG-SEC-001)</td>
+              <td class="no" data-i18n="td_no">No</td>
+              <td data-i18n="td_varies">Varies</td>
+              <td class="no" data-i18n="td_fp">False positives</td>
             </tr>
             <tr>
-              <td>MCP config auditing + 5-tool MCP server</td>
-              <td class="yes">Yes (PG-MCP-001..004)</td>
-              <td class="no">No</td>
-              <td class="no">Rarely</td>
-              <td class="no">No</td>
+              <td data-i18n="td_r5">MCP config auditing + 5-tool MCP server</td>
+              <td class="yes" data-i18n="td_r5_pg">Yes (PG-MCP-001..004)</td>
+              <td class="no" data-i18n="td_no">No</td>
+              <td class="no" data-i18n="td_rare">Rarely</td>
+              <td class="no" data-i18n="td_no">No</td>
             </tr>
             <tr>
-              <td>Legacy debt <code>--baseline</code> + git-diff PR mode</td>
-              <td class="yes">Yes (built in)</td>
-              <td class="no">No</td>
-              <td>Paid tiers only</td>
-              <td>Complex config</td>
+              <td data-i18n-html="td_r6">Legacy debt <code>--baseline</code> + git-diff PR mode</td>
+              <td class="yes" data-i18n="td_r6_pg">Yes (built in)</td>
+              <td class="no" data-i18n="td_no">No</td>
+              <td data-i18n="td_paid">Paid tiers only</td>
+              <td data-i18n="td_cplx">Complex config</td>
             </tr>
           </tbody>
         </table>
@@ -499,16 +521,16 @@
 
     <section id="preview">
       <div class="sec-head">
-        <div class="eyebrow">One engine, five outputs</div>
-        <h2>Fits terminals, GitHub PRs, and AI coding loops.</h2>
-        <p class="sec-desc">Run locally in milliseconds with zero telemetry, gate only new regressions via <code>--baseline</code>, upload SARIF v2.1.0, or paste an exact remediation prompt back into Claude Code or Cursor.</p>
+        <div class="eyebrow" data-i18n="prev_eye">One engine, five outputs</div>
+        <h2 data-i18n="prev_h2">Fits terminals, GitHub PRs, and AI coding loops.</h2>
+        <p class="sec-desc" data-i18n-html="prev_desc">Run locally in milliseconds with zero telemetry, gate only new regressions via <code>--baseline</code>, upload SARIF v2.1.0, or paste an exact remediation prompt back into Claude Code or Cursor.</p>
       </div>
       <div class="console">
         <div class="tabs" role="tablist" aria-label="PatchGuard output formats">
-          <button class="tab active" type="button" role="tab" aria-selected="true" aria-controls="tab-content" data-tab="terminal">Terminal</button>
-          <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="tab-content" data-tab="pr">PR Comment</button>
-          <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="tab-content" data-tab="mcp">MCP Setup</button>
-          <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="tab-content" data-tab="prompt">Agent Prompt</button>
+          <button class="tab active" type="button" role="tab" aria-selected="true" aria-controls="tab-content" data-tab="terminal" data-i18n="tab_term">Terminal</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="tab-content" data-tab="pr" data-i18n="tab_pr">PR Comment</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="tab-content" data-tab="mcp" data-i18n="tab_mcp">MCP Setup</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="tab-content" data-tab="prompt" data-i18n="tab_prompt">Agent Prompt</button>
         </div>
         <pre class="preview" id="tab-content" role="tabpanel" aria-label="Selected output preview"></pre>
       </div>
@@ -516,9 +538,9 @@
 
     <section id="rules">
       <div class="sec-head">
-        <div class="eyebrow">Rule Catalog</div>
-        <h2>25 checks tuned for Supabase + Edge Functions + Next.js + Claude Code.</h2>
-        <p class="sec-desc">Zero noise on harmless <code>anon</code> JWTs, split SQL migrations, or scalar <code>(select auth.uid())</code> subqueries.</p>
+        <div class="eyebrow" data-i18n="rules_eye">Rule Catalog</div>
+        <h2 data-i18n="rules_h2">25 checks tuned for Supabase + Edge Functions + Next.js + Claude Code.</h2>
+        <p class="sec-desc" data-i18n-html="rules_desc">Zero noise on harmless <code>anon</code> JWTs, split SQL migrations, or scalar <code>(select auth.uid())</code> subqueries.</p>
       </div>
       <div class="rules-grid">
         <div class="rule-card">
@@ -576,59 +598,59 @@
 
     <section id="pricing">
       <div class="sec-head">
-        <div class="eyebrow">Pricing</div>
-        <h2>Open-source core forever. Paid automation when teams scale.</h2>
-        <p class="sec-desc">Run all 25 rules, <code>--baseline</code>, and MCP tools for free. Upgrade for concierge PR-guard onboarding, custom org rules, and Telegram/Slack drift alerts.</p>
+        <div class="eyebrow" data-i18n="pr_eye">Pricing</div>
+        <h2 data-i18n="pr_h2">Open-source core forever. Paid automation when teams scale.</h2>
+        <p class="sec-desc" data-i18n-html="pr_desc">Run all 25 rules, <code>--baseline</code>, and MCP tools for free. Upgrade for concierge PR-guard onboarding, custom org rules, and Telegram/Slack drift alerts.</p>
       </div>
       <div class="pricing-grid">
         <div class="plan">
           <div class="plan-name">Open Source</div>
           <div class="plan-price">$0</div>
-          <div class="plan-sub">MIT license · Unlimited local &amp; CI scans</div>
+          <div class="plan-sub" data-i18n="p1_sub">MIT license · Unlimited local &amp; CI scans</div>
           <ul>
-            <li>All 25 security rules</li>
-            <li>Cross-migration RLS + Edge Functions</li>
-            <li><code>--baseline</code> &amp; <code>--since</code> PR diff mode</li>
-            <li>Deterministic SQL &amp; .gitignore fixer</li>
-            <li>Composite GitHub Action + SARIF + 5 MCP tools</li>
+            <li data-i18n="p1_l1">All 25 security rules</li>
+            <li data-i18n="p1_l2">Cross-migration RLS + Edge Functions</li>
+            <li data-i18n-html="p1_l3"><code>--baseline</code> &amp; <code>--since</code> PR diff mode</li>
+            <li data-i18n="p1_l4">Deterministic SQL &amp; .gitignore fixer</li>
+            <li data-i18n="p1_l5">Composite GitHub Action + SARIF + 5 MCP tools</li>
           </ul>
-          <a class="btn" href="#playground">Try in Browser</a>
+          <a class="btn" href="#playground" data-i18n="p1_btn">Try in Browser</a>
         </div>
 
         <div class="plan featured">
           <div class="plan-name">Pro PR-Guard</div>
-          <div class="plan-price">$29<span style="font-size:15px;font-weight:500;color:var(--muted);">/mo</span></div>
-          <div class="plan-sub">Per organization · Up to 10 private repos · $20.30 first month</div>
+          <div class="plan-price">$29<span style="font-size:15px;font-weight:500;color:var(--muted);" data-i18n="per_mo">/mo</span></div>
+          <div class="plan-sub" data-i18n="p2_sub">Per organization · Up to 10 private repos · $20.30 first month</div>
           <ul>
-            <li>Everything in Open Source</li>
-            <li>Sticky GitHub PR bot setup &amp; SARIF wiring</li>
-            <li>Baseline onboarding for legacy repos</li>
-            <li>Telegram / Slack critical leak alerts</li>
-            <li>Custom org policy packs &amp; allowlists</li>
+            <li data-i18n="p2_l1">Everything in Open Source</li>
+            <li data-i18n="p2_l2">Sticky GitHub PR bot setup &amp; SARIF wiring</li>
+            <li data-i18n="p2_l3">Baseline onboarding for legacy repos</li>
+            <li data-i18n="p2_l4">Telegram / Slack critical leak alerts</li>
+            <li data-i18n="p2_l5">Custom org policy packs &amp; allowlists</li>
           </ul>
-          <a class="btn btn-primary" href="https://web.tribute.tg/s/1h7K" target="_blank" rel="noopener noreferrer">Get Pro Access (Card)</a>
+          <a class="btn btn-primary" href="https://web.tribute.tg/s/1h7K" target="_blank" rel="noopener noreferrer" data-i18n="p2_btn">Get Pro Access (Card)</a>
         </div>
 
         <div class="plan">
           <div class="plan-name">Founding Pass</div>
-          <div class="plan-price">$99<span style="font-size:15px;font-weight:500;color:var(--muted);">/yr</span></div>
-          <div class="plan-sub">Annual subscription · Save 71% · Cancel anytime</div>
+          <div class="plan-price">$99<span style="font-size:15px;font-weight:500;color:var(--muted);" data-i18n="per_yr">/yr</span></div>
+          <div class="plan-sub" data-i18n="p3_sub">Annual subscription · Save 71% · Cancel anytime</div>
           <ul>
-            <li>Full Pro PR-Guard access for 12 months</li>
-            <li>Priority rule requests (custom SQL/API)</li>
-            <li>Direct founder Telegram support channel</li>
-            <li>Locked-in renewal discount</li>
+            <li data-i18n="p3_l1">Full Pro PR-Guard access for 12 months</li>
+            <li data-i18n="p3_l2">Priority rule requests (custom SQL/API)</li>
+            <li data-i18n="p3_l3">Direct founder Telegram support channel</li>
+            <li data-i18n="p3_l4">Locked-in renewal discount</li>
           </ul>
-          <a class="btn btn-accent" href="https://web.tribute.tg/s/1h7K" target="_blank" rel="noopener noreferrer">Get Founding Pass ($99/yr)</a>
+          <a class="btn btn-accent" href="https://web.tribute.tg/s/1h7K" target="_blank" rel="noopener noreferrer" data-i18n="p3_btn">Get Founding Pass ($99/yr)</a>
         </div>
       </div>
-      <p style="margin:18px 0 0;text-align:center;font-size:13px;color:var(--dim);">Prices verified as of December 2026. Paying with Crypto / TON or prefer Telegram checkout? Open directly in <a href="https://t.me/tribute/app?startapp=s1h7K" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">@tribute</a>.</p>
+      <p style="margin:18px 0 0;text-align:center;font-size:13px;color:var(--dim);" data-i18n-html="pr_note">Prices verified as of December 2026. Paying with Crypto / TON or prefer Telegram checkout? Open directly in <a href="https://t.me/tribute/app?startapp=s1h7K" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">@tribute</a>.</p>
     </section>
 
     <section id="sponsor">
       <div class="sec-head">
-        <div class="eyebrow">Sponsor</div>
-        <h2>Reliable network access for AI dev workflows.</h2>
+        <div class="eyebrow" data-i18n="sp_eye">Sponsor</div>
+        <h2 data-i18n="sp_h2">Reliable network access for AI dev workflows.</h2>
       </div>
       <div class="sponsor-card">
         <a href="https://t.me/ALTUSHKA_VPN_BOT" target="_blank" rel="noopener noreferrer">
@@ -636,8 +658,8 @@
         </a>
         <div class="sponsor-body">
           <h3>ALTUSHKA VPN · @ALTUSHKA_VPN_BOT</h3>
-          <p>Fast, low-latency VPN for Claude Code, Cursor, Supabase, GitHub, and AI APIs. Scan the QR code or launch the Telegram bot for instant setup.</p>
-          <a class="btn btn-accent" href="https://t.me/ALTUSHKA_VPN_BOT" target="_blank" rel="noopener noreferrer">Open @ALTUSHKA_VPN_BOT</a>
+          <p data-i18n="sp_p">Fast, low-latency VPN for Claude Code, Cursor, Supabase, GitHub, and AI APIs. Scan the QR code or launch the Telegram bot for instant setup.</p>
+          <a class="btn btn-accent" href="https://t.me/ALTUSHKA_VPN_BOT" target="_blank" rel="noopener noreferrer" data-i18n="sp_btn">Open @ALTUSHKA_VPN_BOT</a>
         </div>
       </div>
     </section>
@@ -645,32 +667,32 @@
     <section id="faq">
       <div class="sec-head">
         <div class="eyebrow">FAQ</div>
-        <h2>Direct answers, no hand-waving.</h2>
+        <h2 data-i18n="faq_h2">Direct answers, no hand-waving.</h2>
       </div>
       <div class="faq">
         <details open>
-          <summary>Does PatchGuard upload my source code or secrets anywhere?</summary>
-          <p>No. Both the CLI/MCP server and the interactive playground above run 100% locally with zero runtime dependencies and zero network calls. JWT payload decoding happens offline via Base64URL.</p>
+          <summary data-i18n="q1">Does PatchGuard upload my source code or secrets anywhere?</summary>
+          <p data-i18n="a1">No. Both the CLI/MCP server and the interactive playground above run 100% locally with zero runtime dependencies and zero network calls. JWT payload decoding happens offline via Base64URL.</p>
         </details>
         <details>
-          <summary>How do I adopt PatchGuard on a legacy repo without fixing 40 old warnings today?</summary>
-          <p>Run <code>npx patchguard scan . --write-baseline</code> once to snapshot accepted debt into <code>.patchguard-baseline.json</code>, then gate PRs with <code>--baseline .patchguard-baseline.json</code> (or <code>--since origin/main</code>). Only new regressions fail CI.</p>
+          <summary data-i18n="q2">How do I adopt PatchGuard on a legacy repo without fixing 40 old warnings today?</summary>
+          <p data-i18n-html="a2">Run <code>npx patchguard scan . --write-baseline</code> once to snapshot accepted debt into <code>.patchguard-baseline.json</code>, then gate PRs with <code>--baseline .patchguard-baseline.json</code> (or <code>--since origin/main</code>). Only new regressions fail CI.</p>
         </details>
         <details>
-          <summary>Will it scream about my public Supabase anon key or split migrations?</summary>
-          <p>No. PG-SEC-001 flags only JWTs with <code>payload.role === "service_role"</code>, and PG-SQL-001 tracks <code>ENABLE ROW LEVEL SECURITY</code> across every migration file.</p>
+          <summary data-i18n="q3">Will it scream about my public Supabase anon key or split migrations?</summary>
+          <p data-i18n-html="a3">No. PG-SEC-001 flags only JWTs with <code>payload.role === "service_role"</code>, and PG-SQL-001 tracks <code>ENABLE ROW LEVEL SECURITY</code> across every migration file.</p>
         </details>
         <details>
-          <summary>Does <code>patchguard fix</code> edit my TypeScript files automatically?</summary>
-          <p>No. Dry-run is default. With <code>--write</code>, it emits a timestamped SQL migration (using scalar <code>(select auth.uid())</code> subqueries) and updates <code>.gitignore</code>. <code>getSession()</code> → <code>getUser()</code> changes stay preview-diffs.</p>
+          <summary data-i18n-html="q4">Does <code>patchguard fix</code> edit my TypeScript files automatically?</summary>
+          <p data-i18n-html="a4">No. Dry-run is default. With <code>--write</code>, it emits a timestamped SQL migration (using scalar <code>(select auth.uid())</code> subqueries) and updates <code>.gitignore</code>. <code>getSession()</code> → <code>getUser()</code> changes stay preview-diffs.</p>
         </details>
       </div>
     </section>
   </main>
 
   <footer class="container">
-    <span>PatchGuard v0.2.4 · MIT Licensed · Zero dependencies</span>
-    <span><a href="https://github.com/zaca-afk/patchguard">GitHub</a> · <a href="https://www.npmjs.com/package/patchguard" target="_blank" rel="noopener noreferrer">npm</a> · <a href="https://glama.ai/mcp/servers/zaca-afk/patchguard" target="_blank" rel="noopener noreferrer">Glama</a> · <a href="https://github.com/marketplace/actions/patchguard-security-pr-guard" target="_blank" rel="noopener noreferrer">Marketplace</a> · <a href="https://skills.sh/zaca-afk/patchguard" target="_blank" rel="noopener noreferrer">skills.sh</a> · <a href="https://web.tribute.tg/s/1h7K" target="_blank" rel="noopener noreferrer">Pro Checkout (Tribute)</a> · <a href="https://t.me/ALTUSHKA_VPN_BOT" target="_blank" rel="noopener noreferrer">@ALTUSHKA_VPN_BOT</a></span>
+    <span data-i18n="foot_l">PatchGuard v0.2.4 · MIT Licensed · Zero dependencies</span>
+    <span><a href="https://github.com/zaca-afk/patchguard">GitHub</a> · <a href="https://github.com/zaca-afk/patchguard/blob/main/README.ru.md" target="_blank" rel="noopener noreferrer">README (RU)</a> · <a href="https://www.npmjs.com/package/patchguard" target="_blank" rel="noopener noreferrer">npm</a> · <a href="https://glama.ai/mcp/servers/zaca-afk/patchguard" target="_blank" rel="noopener noreferrer">Glama</a> · <a href="https://github.com/marketplace/actions/patchguard-security-pr-guard" target="_blank" rel="noopener noreferrer">Marketplace</a> · <a href="https://skills.sh/zaca-afk/patchguard" target="_blank" rel="noopener noreferrer">skills.sh</a> · <a href="https://web.tribute.tg/s/1h7K" target="_blank" rel="noopener noreferrer">Pro Checkout (Tribute)</a> · <a href="https://t.me/ALTUSHKA_VPN_BOT" target="_blank" rel="noopener noreferrer">@ALTUSHKA_VPN_BOT</a></span>
   </footer>
 
   <script>
@@ -1066,6 +1088,173 @@
       }
     });
     loadPreset('sql');
+
+    // Bilingual EN / RU switcher (?lang=ru | localStorage 'pg_lang' | default 'en')
+    const RU_TEXT = {
+      skip: 'Перейти к содержимому',
+      nav_pg: 'Песочница', nav_why: 'Зачем', nav_rules: '25 правил', nav_pricing: 'Тарифы', nav_faq: 'FAQ', nav_cta: 'Начать',
+      hero_pill: 'v0.2.4 · MIT · 0 зависимостей · Офлайн · Baseline CI Gate',
+      hero_h1: 'Лови дыры Supabase и Next.js от ИИ-агентов до мержа.',
+      hero_sub: '25 детерминированных правил: кросс-миграционный SQL RLS, Edge Functions, офлайн-декодирование JWT <code>service_role</code>, авторизация и вебхуки Next.js, конфиги MCP — с <code>--baseline</code> для CI, проверкой диффа PR и нативным stdio MCP-сервером.',
+      cta_pg: 'Открыть песочницу', cta_gh: 'Звезда на GitHub', btn_copy: 'Копировать',
+      stat_1: 'Детерминированных правил', stat_2: 'npm-зависимостей', stat_3: 'Встроенных MCP-инструмента', stat_4: 'Формата CI / агентов',
+      pg_eye: 'Интерактивная браузерная песочница',
+      pg_h2: 'Вставь SQL, Edge Function, Next.js или .mcp.json — проверь мгновенно.',
+      pg_desc: 'Ничего не нужно ставить. Правила выполняются локально прямо во вкладке браузера.',
+      pre_sql: '1. Открытый SQL', pre_edge: '2. Edge Function', pre_next: '3. Next.js + IDOR', pre_mcp: '4. Утечка .mcp.json', pre_clean: '5. Чистый (100/100)',
+      pg_badge: '100% локально в браузере · 0 байт отправлено', pg_file: 'файл:',
+      pg_copy_prompt: 'Скопировать промпт фикса', pg_toggle_sql: 'Показать SQL-фикс',
+      why_eye: 'Зачем подключать PatchGuard',
+      why_h2: 'Фактические данные 2025–2026 по ИИ-приложениям на Supabase и Next.js.',
+      why_desc: 'Обычные линтеры не видят сплит-миграции SQL и ругаются на публичные <code>anon</code>-ключи. PatchGuard проверяет ровно те дыры, которые находят аудиторы.',
+      ev1_lbl: 'Открытые таблицы Supabase', ev1_src: 'Нет RLS для анонимного SELECT (N=100 задеплоенных ИИ-приложений, vibecheck, сен 2026)',
+      ev2_lbl: 'API / Server Actions без auth', ev2_src: 'Проверка только на фронтенде (N=100 задеплоенных ИИ-приложений, vibecheck, сен 2026)',
+      ev3_lbl: 'Edge Functions с service_role', ev3_src: 'verify_jwt = false без проверки токена (N=200 репо, T. Ferdous, окт 2026)',
+      ev4_lbl: 'service_role ключ в клиенте', ev4_src: 'Полный обход RLS в JS браузера (медиана обнаружения 41 с, сен 2026)',
+      th_cap: 'Возможность', th_cloud: 'Облачные сканеры ($19–$49/мес)', th_sast: 'Обычный SAST',
+      td_r1: 'Офлайн-проверка PR без загрузки кода', td_r1_pg: 'Да (0 зависимостей)', td_r1_sb: 'Нужна живая БД', td_r1_cl: 'Нужен OAuth / облако', td_r1_sa: 'Частично (тяжёлый запуск)',
+      td_r2: 'Кросс-миграционный RLS + <code>(select auth.uid())</code>', td_r2_pg: 'Да (PG-SQL-001..009)', td_r2_sb: 'Только живая БД', td_r2_cl: 'Часто один файл',
+      td_r3: 'Edge Functions + проверка <code>config.toml</code>', td_r3_pg: 'Да (PG-EDGE-001)',
+      td_r4: 'Офлайн-декодирование JWT (игнорирует <code>anon</code>)', td_r4_pg: 'Да (PG-SEC-001)', td_varies: 'Зависит', td_fp: 'Ложные срабатывания',
+      td_r5: 'Аудит MCP-конфигов + 5-инструментный MCP', td_r5_pg: 'Да (PG-MCP-001..004)', td_rare: 'Редко',
+      td_r6: '<code>--baseline</code> для легаси + режим диффа PR', td_r6_pg: 'Да (встроено)', td_paid: 'Только платные тарифы', td_cplx: 'Сложная настройка',
+      td_no: 'Нет', td_part: 'Частично',
+      prev_eye: 'Один движок, пять форматов',
+      prev_h2: 'Подходит для терминала, GitHub PR и ИИ-агентов.',
+      prev_desc: 'Запускается локально за миллисекунды без телеметрии: блокируй только новые регрессии через <code>--baseline</code>, загружай SARIF v2.1.0 или вставляй готовый промпт исправлений в Claude Code / Cursor.',
+      tab_term: 'Терминал', tab_pr: 'PR-комментарий', tab_mcp: 'Настройка MCP', tab_prompt: 'Промпт агенту',
+      rules_eye: 'Каталог правил',
+      rules_h2: '25 проверок под Supabase + Edge Functions + Next.js + Claude Code.',
+      rules_desc: 'Ноль шума на публичных <code>anon</code> JWT, разделённых SQL-миграциях и скалярных подзапросах <code>(select auth.uid())</code>.',
+      pr_eye: 'Тарифы', pr_h2: 'Open-source ядро навсегда. Платная автоматизация для команд.',
+      pr_desc: 'Все 25 правил, <code>--baseline</code> и MCP бесплатны. Платные планы — настройка PR-бота под ключ, кастомные правила и алерты в Telegram/Slack.',
+      p1_sub: 'Лицензия MIT · Безлимитные локальные и CI-проверки',
+      p1_l1: 'Все 25 правил безопасности', p1_l2: 'Кросс-миграционный RLS + Edge Functions',
+      p1_l3: 'Режимы <code>--baseline</code> и <code>--since</code> для PR',
+      p1_l4: 'Детерминированный фиксер SQL и .gitignore', p1_l5: 'GitHub Action + SARIF + 5 инструментов MCP',
+      p1_btn: 'Попробовать в браузере',
+      per_mo: '/мес', per_yr: '/год',
+      p2_sub: 'На организацию · До 10 приватных репо · $20.30 первый месяц',
+      p2_l1: 'Всё из Open Source', p2_l2: 'Настройка PR-бота и SARIF под ключ',
+      p2_l3: 'Внедрение baseline на легаси-репозиториях', p2_l4: 'Алерты об утечках в Telegram / Slack',
+      p2_l5: 'Кастомные политики и allowlist под команду', p2_btn: 'Подключить Pro (карта)',
+      p3_sub: 'Годовая подписка · Экономия 71% · Отмена в любой момент',
+      p3_l1: 'Полный доступ Pro PR-Guard на 12 месяцев', p3_l2: 'Приоритетные запросы на новые правила (SQL/API)',
+      p3_l3: 'Прямой канал поддержки в Telegram с автором', p3_l4: 'Фиксированная скидка на продление',
+      p3_btn: 'Оформить Founding Pass ($99/год)',
+      pr_note: 'Цены проверены на декабрь 2026. Хочешь оплатить криптой / TON или прямо в Telegram? Открой <a href="https://t.me/tribute/app?startapp=s1h7K" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">@tribute</a>.',
+      sp_eye: 'Спонсор', sp_h2: 'Надёжный доступ к сети для работы с ИИ.',
+      sp_p: 'Быстрый VPN с низкой задержкой для Claude Code, Cursor, Supabase, GitHub и AI API. Отсканируй QR-код или открой бота в Telegram.',
+      sp_btn: 'Открыть @ALTUSHKA_VPN_BOT',
+      faq_h2: 'Прямые ответы без воды.',
+      q1: 'Отправляет ли PatchGuard мой код или секреты куда-нибудь?',
+      a1: 'Нет. И CLI/MCP-сервер, и песочница выше работают на 100% локально, без runtime-зависимостей и сетевых запросов. Декодирование JWT идёт офлайн через Base64URL.',
+      q2: 'Как внедрить PatchGuard в легаси-репо, не чиня 40 старых замечаний сегодня?',
+      a2: 'Один раз выполни <code>npx patchguard scan . --write-baseline</code> для снимка в <code>.patchguard-baseline.json</code>, затем проверяй PR с <code>--baseline .patchguard-baseline.json</code> (или <code>--since origin/main</code>). Падать CI будет только на новых регрессиях.',
+      q3: 'Будет ли он ругаться на публичный anon-ключ Supabase или сплит-миграции?',
+      a3: 'Нет. PG-SEC-001 помечает только JWT с <code>payload.role === "service_role"</code>, а PG-SQL-001 отслеживает <code>ENABLE ROW LEVEL SECURITY</code> по всем файлам миграций.',
+      q4: 'Меняет ли <code>patchguard fix</code> мои TypeScript-файлы автоматически?',
+      a4: 'Нет. По умолчанию работает dry-run. С флагом <code>--write</code> создаётся SQL-миграция с отметкой времени (через <code>(select auth.uid())</code>) и обновляется <code>.gitignore</code>. Правки <code>getSession()</code> → <code>getUser()</code> остаются в превью-диффе.',
+      foot_l: 'PatchGuard v0.2.4 · Лицензия MIT · 0 зависимостей',
+    };
+
+    const RU_RULES = {
+      'PG-SQL-001': 'CREATE TABLE без ENABLE ROW LEVEL SECURITY ни в одной миграции (CWE-862)',
+      'PG-SQL-002': 'Слишком широкая политика USING (true) / WITH CHECK (true) без auth.uid() (CWE-284)',
+      'PG-SQL-003': 'Изменяемые клиентом user_metadata / raw_user_meta_data в RLS или auth.jwt() (CWE-269)',
+      'PG-SQL-004': 'Функция SECURITY DEFINER без SET search_path (CWE-426)',
+      'PG-SQL-005': 'GRANT ALL или INSERT/UPDATE/DELETE для anon/public (CWE-732)',
+      'PG-SQL-006': 'Публичная вставка в storage.buckets или открытая запись в storage.objects (CWE-732)',
+      'PG-SQL-007': 'CREATE VIEW без security_invoker = true (CWE-863)',
+      'PG-SQL-008': 'Необёрнутый auth.uid()/auth.jwt() в RLS — нужен (select auth.uid()) (CWE-400)',
+      'PG-SQL-009': 'Динамический SQL (EXECUTE / exec_sql) без REVOKE EXECUTE (CWE-89)',
+      'PG-SEC-001': 'Офлайн-декодирование JWT Base64URL — флагуется только role === service_role (CWE-798)',
+      'PG-SEC-002': 'service_role / sb_secret в NEXT_PUBLIC_/VITE_ или "use client" (CWE-200)',
+      'PG-SEC-003': 'Захардкоженные ключи Anthropic, OpenAI, Stripe, GitHub, AWS, Google, Telegram (CWE-798)',
+      'PG-SEC-004': 'Реальные значения в .env или отсутствие .env в .gitignore (CWE-312)',
+      'PG-SEC-005': 'Привилегированный createClient в components/hooks или секреты env в JSON (CWE-200)',
+      'PG-NEXT-001': 'supabase.auth.getSession() в Server Components, API-роутах и middleware (CWE-287)',
+      'PG-NEXT-002': 'Изменяющий API-роут или запись Server Action без проверки авторизации (CWE-306)',
+      'PG-NEXT-003': 'Обработчик вебхука, парсящий JSON без проверки подписи (CWE-345)',
+      'PG-NEXT-004': 'IDOR-фильтр владения по недоверенному ID из body/params/formData (CWE-639)',
+      'PG-NEXT-005': 'Wildcard CORS + credentials или open redirect из searchParams (CWE-942)',
+      'PG-NEXT-006': 'Небезопасная вставка сырого HTML, динамический eval и интерполяция SQL (CWE-79)',
+      'PG-MCP-001': 'Захардкоженные API-ключи/токены в блоках env в JSON-конфигах MCP (CWE-798)',
+      'PG-MCP-002': 'Незакреплённый npx -y пакет без тега @version (CWE-829)',
+      'PG-MCP-003': '--dangerously-skip-permissions или правило Bash(*) в конфиге агента (CWE-250)',
+      'PG-MCP-004': 'Нешифрованный удалённый http:// URL MCP или захардкоженный auth-заголовок (CWE-319)',
+      'PG-EDGE-001': 'supabase/functions/** с SUPABASE_SERVICE_ROLE_KEY или sb_secret_ без проверки JWT (getUser/jwtVerify) или подписи вебхука — сверяется с verify_jwt = false в supabase/config.toml (CWE-306)',
+    };
+
+    const EN_TITLE = document.title;
+    const RU_TITLE = 'PatchGuard — PR-guard безопасности для Supabase и Next.js';
+    const enCache = new Map();
+    const enRulesCache = new Map();
+    const enCardTitles = new Map();
+    const RU_CARD_TITLES = {
+      'Supabase & PostgreSQL SQL': 'Supabase и PostgreSQL SQL',
+      'Secrets & Client Exposure': 'Секреты и утечки в клиент',
+      'Next.js, API Routes & Auth': 'Next.js, API-роуты и авторизация',
+      'MCP & AI Agent Configs': 'Конфиги MCP и ИИ-агентов',
+      'Supabase Edge Functions': 'Supabase Edge Functions',
+    };
+
+    let currentLang = 'en';
+    function applyLang(lang, persist = false) {
+      const target = lang === 'ru' ? 'ru' : 'en';
+      currentLang = target;
+      document.documentElement.lang = target;
+      document.title = target === 'ru' ? RU_TITLE : EN_TITLE;
+      document.querySelectorAll('.lang-btn').forEach((b) => {
+        const active = b.dataset.lang === target;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.dataset.i18n;
+        if (!enCache.has(el)) enCache.set(el, el.textContent);
+        el.textContent = target === 'ru' && RU_TEXT[key] !== undefined ? RU_TEXT[key] : enCache.get(el);
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+        const key = el.dataset.i18nHtml;
+        if (!enCache.has(el)) enCache.set(el, el.innerHTML);
+        el.innerHTML = target === 'ru' && RU_TEXT[key] !== undefined ? RU_TEXT[key] : enCache.get(el);
+      });
+      document.querySelectorAll('.rule-item').forEach((item) => {
+        const idEl = item.querySelector('.rule-id');
+        const txtEl = item.querySelector('.rule-txt');
+        if (!idEl || !txtEl) return;
+        const id = idEl.textContent.trim();
+        if (!enRulesCache.has(txtEl)) enRulesCache.set(txtEl, txtEl.textContent);
+        txtEl.textContent = target === 'ru' && RU_RULES[id] ? RU_RULES[id] : enRulesCache.get(txtEl);
+      });
+      document.querySelectorAll('.rule-card h3').forEach((h3) => {
+        const txtNode = h3.firstChild;
+        if (!txtNode || txtNode.nodeType !== 3) return;
+        if (!enCardTitles.has(h3)) enCardTitles.set(h3, txtNode.nodeValue);
+        const enTitle = enCardTitles.get(h3).trim();
+        txtNode.nodeValue = target === 'ru' && RU_CARD_TITLES[enTitle] ? RU_CARD_TITLES[enTitle] + ' ' : enCardTitles.get(h3);
+      });
+      if (persist) {
+        try { localStorage.setItem('pg_lang', target); } catch {}
+        try {
+          const url = new URL(location.href);
+          if (target === 'ru') url.searchParams.set('lang', 'ru');
+          else url.searchParams.delete('lang');
+          history.replaceState(null, '', url.pathname + url.search + url.hash);
+        } catch {}
+      }
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyLang(btn.dataset.lang, true));
+    });
+    const urlLang = new URLSearchParams(location.search).get('lang');
+    let savedLang = null;
+    try { savedLang = localStorage.getItem('pg_lang'); } catch {}
+    if (urlLang === 'ru' || (!urlLang && savedLang === 'ru')) {
+      applyLang('ru', false);
+    }
   </script>
 </body>
 </html>
